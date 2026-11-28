@@ -2,8 +2,8 @@
 # github.com/cutefishos repositories in one source package.  See README.md.
 #
 # One source package, one build per night: the components are built in
-# dependency order and installed into subpackages.  Skia and PDFium are fetched
-# by the components' own scripts during %build (Copr allows network access).
+# dependency order and installed into subpackages.  Skia, PDFium, libghostty-vt
+# and the pinned Zig toolchain are fetched during %build (Copr allows network access).
 
 %global version 0.1.0
 
@@ -52,6 +52,12 @@ Source20:       cutefish-dm.tmpfiles.conf
 # "sufficient" pam_unix, as gdm-password does; without it the login
 # keyring never unlocks and GOA finds no credentials.
 Source21:       cutefish-dm-auth-substack
+# libghostty-vt for cutefish-terminal (static, private pkg-config name so it
+# never collides with a distro libghostty-vt). Version pinned in
+# scripts/fetch-sources.sh, same as packaging/debian/cutefish-ghostty-vt/upstream.
+%global ghostty_vt_version 1.0.1
+Source22:       libghostty-vt-1.0.1.tar.gz
+Source23:       libghostty-vt-1.0.1-deps.tar.gz
 # Local fixes that are not upstream yet.
 Patch0:         0001-cutefish-core-session-target.patch
 Patch1:         0002-cutefish-qt-plugins-qt6.11.patch
@@ -66,6 +72,7 @@ BuildRequires:  clang
 BuildRequires:  ninja-build
 BuildRequires:  git-core
 BuildRequires:  curl
+BuildRequires:  xz
 BuildRequires:  unzip
 BuildRequires:  python3
 BuildRequires:  make
@@ -355,7 +362,8 @@ runtime services it expects on Fedora.
 %prep
 %setup -q -c -T -n %{name}-%{version}
 
-for tarball in %{_sourcedir}/*-%{version}.tar.gz; do
+for tarball in %{_sourcedir}/cutefish-*-%{version}.tar.gz %{_sourcedir}/xdg-*-%{version}.tar.gz; do
+    [ -e "$tarball" ] || continue
     tar -xzf "$tarball"
 done
 
@@ -400,6 +408,69 @@ build_one cutefish-icons-%{version}
 build_one cutefish-core-%{version}
 build_one cutefish-dm-%{version}
 build_one cutefish-filemanager-%{version}
+# cutefish-terminal needs pkg-config module cutefish-ghostty-vt (libghostty-vt
+# static). Fedora ships zig 0.16, but libghostty-vt 1.0.1 needs zig 0.17.x, so
+# fetch the pinned Zig release (same as packaging/debian/cutefish-ghostty-vt/zig).
+# Copr allows network access during %build.
+{
+set -e
+ZIG_VERSION=0.17.1
+case "$(uname -m)" in
+  x86_64) ZIG_URL="https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz"
+          ZIG_SHA256="3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a" ;;
+  aarch64) ZIG_URL="https://ziglang.org/download/${ZIG_VERSION}/zig-aarch64-linux-${ZIG_VERSION}.tar.xz"
+           ZIG_SHA256="a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795" ;;
+  *) echo "unsupported arch $(uname -m) for pinned Zig" >&2; exit 1 ;;
+esac
+if command -v zig >/dev/null 2>&1 && zig version 2>/dev/null | grep -q "^0\.17\."; then
+  ZIG=zig
+else
+  echo "fetching pinned Zig ${ZIG_VERSION}"
+  curl -fsSL --retry 3 --retry-delay 2 -o /tmp/zig.tar.xz "$ZIG_URL"
+  echo "$ZIG_SHA256  /tmp/zig.tar.xz" | sha256sum --check
+  rm -rf /tmp/zigdist
+  mkdir -p /tmp/zigdist
+  tar -xJf /tmp/zig.tar.xz -C /tmp/zigdist --strip-components=1
+  ZIG=/tmp/zigdist/zig
+  "$ZIG" version
+fi
+rm -rf /tmp/ghostty-vt /tmp/ghostty-vt-deps
+mkdir -p /tmp/ghostty-vt /tmp/ghostty-vt-deps
+tar -xzf "%{_sourcedir}/libghostty-vt-%{ghostty_vt_version}.tar.gz" -C /tmp/ghostty-vt --strip-components=1
+tar -xzf "%{_sourcedir}/libghostty-vt-%{ghostty_vt_version}-deps.tar.gz" -C /tmp/ghostty-vt-deps --strip-components=1
+# Zig's cache must start empty, otherwise a stale archive can crash the build
+# with "reached unreachable code".
+export ZIG_GLOBAL_CACHE_DIR=$(mktemp -d)
+(cd /tmp/ghostty-vt && DESTDIR="%{stage}" "$ZIG" build \
+  --prefix "%{_prefix}" --prefix-lib-dir "%{_lib}" \
+  --system /tmp/ghostty-vt-deps \
+  -Doptimize=ReleaseFast -Dcpu=baseline)
+rm -rf "$ZIG_GLOBAL_CACHE_DIR"
+# Provide the private pkg-config name cutefish-terminal looks for.
+# Upstream installs libghostty-vt-static.pc; copy it so both static and shared
+# variants (if any) resolve, with paths pointing at the staging tree.
+STAGE_PKGCONFIG="%{stage}%{_libdir}/pkgconfig"
+mkdir -p "$STAGE_PKGCONFIG"
+if [ -f "$STAGE_PKGCONFIG/libghostty-vt-static.pc" ]; then
+  cp "$STAGE_PKGCONFIG/libghostty-vt-static.pc" "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc"
+elif [ -f "%{stage}%{_datadir}/pkgconfig/libghostty-vt-static.pc" ]; then
+  cp "%{stage}%{_datadir}/pkgconfig/libghostty-vt-static.pc" "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc"
+else
+  # Fallback: write a minimal .pc pointing at the staged static lib.
+  cat > "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc" <<'PC_EOF'
+prefix=%{stage}%{_prefix}
+libdir=${prefix}/%{_lib}
+includedir=${prefix}/include
+Name: cutefish-ghostty-vt
+Description: libghostty-vt, static, for building Cutefish
+Version: %{ghostty_vt_version}
+Cflags: -I${includedir} -DGHOSTTY_STATIC
+Libs: -L${libdir} -lghostty-vt -lm
+PC_EOF
+fi
+export PKG_CONFIG_PATH="%{stage}%{_libdir}/pkgconfig:%{stage}%{_datadir}/pkgconfig:${PKG_CONFIG_PATH:-}"
+pkg-config --modversion cutefish-ghostty-vt
+}
 build_one cutefish-terminal-%{version}
 build_one xdg-desktop-portal-cutefish-%{version}
 build_one cutefish-settings-%{version}

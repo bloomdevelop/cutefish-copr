@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Fetch the 18 cutefishos repositories at their default-branch HEAD (or at the
 # commits pinned in sources.lock) and repack them as deterministic tarballs for
-# the cutefish source RPM.
+# the cutefish source RPM. Also fetches libghostty-vt release tarballs needed
+# by cutefish-terminal.
 #
 # Usage: scripts/fetch-sources.sh [OUTPUT_DIR]
 #
@@ -15,6 +16,12 @@ out=${1:-$here/build/sources}
 version=${CUTEFISH_VERSION:-0.1.0}
 lock=$here/sources.lock
 org=cutefishos
+
+# libghostty-vt version for cutefish-terminal, same as
+# packaging/debian/cutefish-ghostty-vt/upstream and versions.
+GHOSTTY_VT_VERSION=1.0.1
+GHOSTTY_VT_ORIG_SHA256=333dfce97641ef9b536bb9e08907ad86abaaada50e8f7417b70d9284adef37aa
+GHOSTTY_VT_DEPS_SHA256=91a4e10960a52bf5bf4b15aa2a2cddaff8a89d6cd903d3055bda4fd17de3356d
 
 # package name -> upstream repository
 repos=(
@@ -87,6 +94,18 @@ for entry in "${repos[@]}"; do
 
     printf '%s %s %s\n' "$pkg" "$repo" "$sha" >> "$tmp_lock"
 done
+
+# libghostty-vt: release tarballs pinned by SHA-256 (same as Debian packaging).
+echo "==> libghostty-vt <- release.files.ghostty.org/libghostty-vt/${GHOSTTY_VT_VERSION}"
+curl -fsSL --retry 3 --retry-delay 2 \
+    -o "$out/libghostty-vt-${GHOSTTY_VT_VERSION}.tar.gz" \
+    "https://release.files.ghostty.org/libghostty-vt/${GHOSTTY_VT_VERSION}/libghostty-vt-${GHOSTTY_VT_VERSION}.tar.gz"
+echo "${GHOSTTY_VT_ORIG_SHA256}  $out/libghostty-vt-${GHOSTTY_VT_VERSION}.tar.gz" | sha256sum --check
+curl -fsSL --retry 3 --retry-delay 2 \
+    -o "$out/libghostty-vt-${GHOSTTY_VT_VERSION}-deps.tar.gz" \
+    "https://release.files.ghostty.org/libghostty-vt/${GHOSTTY_VT_VERSION}/libghostty-vt-${GHOSTTY_VT_VERSION}-deps.tar.gz"
+echo "${GHOSTTY_VT_DEPS_SHA256}  $out/libghostty-vt-${GHOSTTY_VT_VERSION}-deps.tar.gz" | sha256sum --check
+printf '%s %s %s\n' "libghostty-vt" "release.files.ghostty.org" "$GHOSTTY_VT_VERSION" >> "$tmp_lock"
 
 sort -o "$tmp_lock" "$tmp_lock"
 cp "$tmp_lock" "$out/sources.lock"
