@@ -453,8 +453,10 @@ STAGE_PKGCONFIG="%{stage}%{_libdir}/pkgconfig"
 mkdir -p "$STAGE_PKGCONFIG"
 if [ -f "$STAGE_PKGCONFIG/libghostty-vt-static.pc" ]; then
   cp "$STAGE_PKGCONFIG/libghostty-vt-static.pc" "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc"
+  sed -i "s|^prefix=.*|prefix=%{stage}%{_prefix}|" "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc"
 elif [ -f "%{stage}%{_datadir}/pkgconfig/libghostty-vt-static.pc" ]; then
   cp "%{stage}%{_datadir}/pkgconfig/libghostty-vt-static.pc" "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc"
+  sed -i "s|^prefix=.*|prefix=%{stage}%{_prefix}|" "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc"
 else
   # Fallback: write a minimal .pc pointing at the staged static lib.
   cat > "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc" <<'PC_EOF'
