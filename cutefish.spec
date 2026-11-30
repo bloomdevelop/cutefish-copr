@@ -447,29 +447,30 @@ export ZIG_GLOBAL_CACHE_DIR=$(mktemp -d)
   -Doptimize=ReleaseFast -Dcpu=baseline)
 rm -rf "$ZIG_GLOBAL_CACHE_DIR"
 # Provide the private pkg-config name cutefish-terminal looks for.
-# Upstream installs libghostty-vt-static.pc; copy it so both static and shared
-# variants (if any) resolve, with paths pointing at the staging tree.
+# Write it ourselves instead of reusing upstream's libghostty-vt-static.pc:
+# that file puts the absolute archive path in Libs, and CMake hands an
+# absolute /path/lib.a to the compiler as a raw link flag, which lands
+# *before* the objects on the command line.  GNU ld then never pulls the
+# archive's members in, so cutefish-terminal fails with "undefined
+# reference" to every ghostty_* symbol even though the library is there.
+# -L/-l land in the normal library list (after the objects) instead, and
+# the private archive name keeps -l from picking the shared library that
+# upstream also installs beside it.
 STAGE_PKGCONFIG="%{stage}%{_libdir}/pkgconfig"
 mkdir -p "$STAGE_PKGCONFIG"
-if [ -f "$STAGE_PKGCONFIG/libghostty-vt-static.pc" ]; then
-  cp "$STAGE_PKGCONFIG/libghostty-vt-static.pc" "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc"
-  sed -i "s|^prefix=.*|prefix=%{stage}%{_prefix}|" "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc"
-elif [ -f "%{stage}%{_datadir}/pkgconfig/libghostty-vt-static.pc" ]; then
-  cp "%{stage}%{_datadir}/pkgconfig/libghostty-vt-static.pc" "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc"
-  sed -i "s|^prefix=.*|prefix=%{stage}%{_prefix}|" "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc"
-else
-  # Fallback: write a minimal .pc pointing at the staged static lib.
-  cat > "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc" <<'PC_EOF'
+install -m 644 "%{stage}%{_libdir}/libghostty-vt.a" \
+    "%{stage}%{_libdir}/libcutefish-ghostty-vt.a"
+cat > "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc" <<'PC_EOF'
 prefix=%{stage}%{_prefix}
 libdir=${prefix}/%{_lib}
 includedir=${prefix}/include
+
 Name: cutefish-ghostty-vt
 Description: libghostty-vt, static, for building Cutefish
 Version: %{ghostty_vt_version}
 Cflags: -I${includedir} -DGHOSTTY_STATIC
-Libs: -L${libdir} -lghostty-vt -lm
+Libs: -L${libdir} -lcutefish-ghostty-vt -lm
 PC_EOF
-fi
 export PKG_CONFIG_PATH="%{stage}%{_libdir}/pkgconfig:%{stage}%{_datadir}/pkgconfig:${PKG_CONFIG_PATH:-}"
 pkg-config --modversion cutefish-ghostty-vt
 }
@@ -490,6 +491,17 @@ build_one cutefish-wallpapers-%{version}
 # Everything was installed into %{stage} by %build; rpmbuild emptied
 # %{buildroot} before this section, so it has to be filled from there.
 cp -a %{stage}/. %{buildroot}/
+
+# libghostty-vt is a private, static build dependency of cutefish-terminal
+# (which links it in), not something this package should ship or that any
+# other package should see.
+rm -rf %{buildroot}%{_includedir}/ghostty \
+       %{buildroot}%{_libdir}/libghostty-vt.a \
+       %{buildroot}%{_libdir}/libghostty-vt.so* \
+       %{buildroot}%{_libdir}/libcutefish-ghostty-vt.a \
+       %{buildroot}%{_libdir}/pkgconfig/libghostty-vt*.pc \
+       %{buildroot}%{_libdir}/pkgconfig/cutefish-ghostty-vt.pc \
+       %{buildroot}%{_libdir}/cmake/ghostty-vt
 
 install -d %{buildroot}%{_prefix}/lib/tmpfiles.d
 install -m 644 %{SOURCE20} \
