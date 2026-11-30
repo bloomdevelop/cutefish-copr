@@ -720,6 +720,10 @@ fi
 %{_datadir}/cutefish-compositor/
 %{_datadir}/licenses/cutefish-compositor/
 %config(noreplace) %{_sysconfdir}/pam.d/cutefish-auth
+# Fingerprint half of the lock-screen stack; upstream installs it next to
+# cutefish-auth. pam_fprintd is optional at run time, the helper only starts
+# it when the module is present, so it is not a Requires.
+%config(noreplace) %{_sysconfdir}/pam.d/cutefish-auth-fingerprint
 
 %files wallpapers
 %license cutefish-wallpapers-%{version}/LICENSE
