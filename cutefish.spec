@@ -1,4 +1,4 @@
-# Nightly snapshot of the Cutefish desktop environment, built from the 20
+# Nightly snapshot of the Cutefish desktop environment, built from the 21
 # github.com/cutefishos repositories in one source package.  See README.md.
 #
 # One source package, one build per night: the components are built in
@@ -60,6 +60,8 @@ Source23:       cutefish-dm-auth-substack
 %global ghostty_vt_version 1.0.1
 Source24:       libghostty-vt-1.0.1.tar.gz
 Source25:       libghostty-vt-1.0.1-deps.tar.gz
+# MCP server that lets agents drive the desktop, after the user consents.
+Source26:       cutefish-computer-use-%{version}.tar.gz
 # Local fixes that are not upstream yet.
 Patch0:         0001-cutefish-core-session-target.patch
 Patch1:         0002-cutefish-qt-plugins-qt6.11.patch
@@ -134,6 +136,8 @@ BuildRequires:  libical-devel
 BuildRequires:  gtest-devel
 BuildRequires:  librsvg2-devel
 BuildRequires:  gtk-update-icon-cache
+BuildRequires:  rust
+BuildRequires:  cargo
 
 %description
 Cutefish is a desktop environment built with Qt 6 and Wayland.  This source
@@ -323,6 +327,16 @@ Recommends:     xfsprogs
 %description disk-utility
 Lists the disks, volumes and disk images, and mounts, erases, partitions,
 checks and repairs them through UDisks2.
+
+%package computer-use
+Summary:        MCP server for agent apps to see and use the Cutefish desktop
+License:        BSD-3-Clause
+Requires:       %{name}-compositor = %{version}-%{release}
+%description computer-use
+An MCP server that lets agent apps see the Cutefish desktop and use its
+pointer and keyboard over the cutefish_computer_control_v1 and
+ext_image_copy_capture protocols. The compositor asks the user for consent
+and the user can stop the agent at any time.
 
 %package compositor
 Summary:        Cutefish Wayland compositor
@@ -517,6 +531,16 @@ build_one cutefish-disk-utility-%{version}
 build_one cutefish-compositor-%{version} \
     -DCUTEFISH_PAM_CONFIG=%{_builddir}/%{name}-%{version}/cutefish-compositor-%{version}/data/cutefish-auth-fedora
 build_one cutefish-wallpapers-%{version}
+
+# cutefish-computer-use is Rust, not CMake.  Its .cargo/config.toml replaces
+# crates.io with Debian's /usr/share/cargo/registry, which does not exist on
+# Fedora, so drop it and let cargo resolve the crates (Copr allows network).
+(cd cutefish-computer-use-%{version} && \
+    rm -rf .cargo && \
+    CARGO_HOME="$PWD/../cargo-home" CARGO_NET_OFFLINE=false \
+    cargo build --release && \
+    install -Dm755 target/release/cutefish-computer-use \
+        "%{stage}%{_bindir}/cutefish-computer-use")
 
 %install
 # Everything was installed into %{stage} by %build; rpmbuild emptied
@@ -753,6 +777,10 @@ fi
 %{_bindir}/cutefish-disk-utility
 %{_datadir}/applications/cutefish-disk-utility.desktop
 
+%files computer-use
+%license cutefish-computer-use-%{version}/LICENSE
+%{_bindir}/cutefish-computer-use
+
 %files compositor
 # The upstream install already drops LICENSE and the protocol XML files into
 # the licenses directory under /usr/share, so an extra license macro line
@@ -780,6 +808,9 @@ fi
 %files desktop
 
 %changelog
+* Tue Dec 01 2026 Bloom Perez <valenplayer3000+code@gmail.com> - 0.1.0-1
+- Add cutefish-computer-use to the nightly snapshot.
+
 * Tue Dec 01 2026 Bloom Perez <valenplayer3000+code@gmail.com> - 0.1.0-1
 - Add cutefish-clock and cutefish-disk-utility to the nightly snapshot.
 

@@ -10,7 +10,7 @@ Builds the [Cutefish](https://github.com/cutefishos) desktop environment as
 Fedora RPMs and submits a fresh snapshot to a Copr project every day at
 00:00 UTC.
 
-One source package (`cutefish.spec`) contains all 20 upstream repositories and
+One source package (`cutefish.spec`) contains all 21 upstream repositories and
 produces one subpackage per component. `scripts/fetch-sources.sh` resolves the
 default-branch HEAD of each repository, so a nightly run packages whatever
 upstream shipped that day.
@@ -36,6 +36,7 @@ upstream shipped that day.
 - `cutefish-preview`
 - `cutefish-clock`
 - `cutefish-disk-utility`
+- `cutefish-computer-use`
 - `cutefish-wallpapers`
 - `cutefish-l10n`
 
@@ -46,7 +47,6 @@ covered in the [Cutefish update announcement](https://x.com/cutefishos/status/21
 
 | Package                 | Description                                                                                | Notes                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `cutefish-computer-use` | MCP server which lets LLM agents see and use the Cutefish desktop, only when user allow it | Will be built later today                                                                                                                                                                                                                                                                                                                                                                                                |
 | `reef`                  | Part of cutefish that lets you run macOS application                                       | Not open sourced yet, check for [reason why](https://cutefish.org/blog/running-mac-apps/#is-it-open-source:~:text=Not%20for%20now.%20This%20is%20a%20large%20investment%20and%20a%20feature%20that%20sets%20Cutefish%20apart%2C%20and%20it%20needs%20to%20be%20protected%20while%20it%20grows.%20Opening%20it%20later%20is%20possible%2C%20for%20example%20once%20community%20sponsorship%20can%20sustain%20the%20work.) |
 
 ## Patches and Fedora-specific files
