@@ -1,4 +1,4 @@
-# Nightly snapshot of the Cutefish desktop environment, built from the 18
+# Nightly snapshot of the Cutefish desktop environment, built from the 20
 # github.com/cutefishos repositories in one source package.  See README.md.
 #
 # One source package, one build per night: the components are built in
@@ -42,22 +42,24 @@ Source12:       cutefish-video-player-%{version}.tar.gz
 Source13:       cutefish-calendar-%{version}.tar.gz
 Source14:       cutefish-calculator-%{version}.tar.gz
 Source15:       cutefish-preview-%{version}.tar.gz
-Source16:       cutefish-compositor-%{version}.tar.gz
-Source17:       cutefish-wallpapers-%{version}.tar.gz
+Source16:       cutefish-clock-%{version}.tar.gz
+Source17:       cutefish-disk-utility-%{version}.tar.gz
+Source18:       cutefish-compositor-%{version}.tar.gz
+Source19:       cutefish-wallpapers-%{version}.tar.gz
 # Fedora PAM stacks: upstream cutefish-dm ships Debian common-* includes.
-Source18:       cutefish-dm.pam
-Source19:       cutefish-dm-greeter.pam
-Source20:       cutefish-dm.tmpfiles.conf
+Source20:       cutefish-dm.pam
+Source21:       cutefish-dm-greeter.pam
+Source22:       cutefish-dm.tmpfiles.conf
 # Auth/password substack so pam_oo7 runs after password-auth's
 # "sufficient" pam_unix, as gdm-password does; without it the login
 # keyring never unlocks and GOA finds no credentials.
-Source21:       cutefish-dm-auth-substack
+Source23:       cutefish-dm-auth-substack
 # libghostty-vt for cutefish-terminal (static, private pkg-config name so it
 # never collides with a distro libghostty-vt). Version pinned in
 # scripts/fetch-sources.sh, same as packaging/debian/cutefish-ghostty-vt/upstream.
 %global ghostty_vt_version 1.0.1
-Source22:       libghostty-vt-1.0.1.tar.gz
-Source23:       libghostty-vt-1.0.1-deps.tar.gz
+Source24:       libghostty-vt-1.0.1.tar.gz
+Source25:       libghostty-vt-1.0.1-deps.tar.gz
 # Local fixes that are not upstream yet.
 Patch0:         0001-cutefish-core-session-target.patch
 Patch1:         0002-cutefish-qt-plugins-qt6.11.patch
@@ -297,6 +299,31 @@ Requires:       %{name}-framework = %{version}-%{release}
 %description preview
 The Cutefish document and image preview application.
 
+%package clock
+Summary:        Cutefish clock
+License:        BSD-3-Clause
+Requires:       %{name}-toolkit = %{version}-%{release}
+Requires:       tzdata
+%description clock
+World clock, alarms, stopwatch and timers, with a small session service that
+rings alarms and timers while the window is closed.
+
+%package disk-utility
+Summary:        Cutefish disk utility
+License:        BSD-3-Clause
+Requires:       %{name}-toolkit = %{version}-%{release}
+Requires:       udisks2
+Requires:       polkit
+Recommends:     btrfs-progs
+Recommends:     dosfstools
+Recommends:     e2fsprogs
+Recommends:     exfatprogs
+Recommends:     ntfsprogs
+Recommends:     xfsprogs
+%description disk-utility
+Lists the disks, volumes and disk images, and mounts, erases, partitions,
+checks and repairs them through UDisks2.
+
 %package compositor
 Summary:        Cutefish Wayland compositor
 License:        GPL-3.0-or-later
@@ -340,6 +367,8 @@ Requires:       %{name}-video-player = %{version}-%{release}
 Requires:       %{name}-calendar = %{version}-%{release}
 Requires:       %{name}-calculator = %{version}-%{release}
 Requires:       %{name}-preview = %{version}-%{release}
+Requires:       %{name}-clock = %{version}-%{release}
+Requires:       %{name}-disk-utility = %{version}-%{release}
 Requires:       %{name}-compositor = %{version}-%{release}
 Requires:       %{name}-wallpapers = %{version}-%{release}
 Requires:       %{name}-l10n = %{version}-%{release}
@@ -375,8 +404,8 @@ patch -p1 -d cutefish-qt-plugins-%{version} \
     < %{_sourcedir}/0003-cutefish-qt-plugins-menu-bar.patch
 
 # Upstream ships Debian PAM stacks; use the Fedora ones instead.
-cp %{SOURCE18} cutefish-dm-%{version}/data/cutefish-dm.pam
-cp %{SOURCE19} cutefish-dm-%{version}/data/cutefish-dm-greeter.pam
+cp %{SOURCE20} cutefish-dm-%{version}/data/cutefish-dm.pam
+cp %{SOURCE21} cutefish-dm-%{version}/data/cutefish-dm-greeter.pam
 
 %build
 # The components find each other through the staging tree until %install.
@@ -483,6 +512,8 @@ build_one cutefish-video-player-%{version}
 build_one cutefish-calendar-%{version}
 build_one cutefish-calculator-%{version}
 build_one cutefish-preview-%{version}
+build_one cutefish-clock-%{version}
+build_one cutefish-disk-utility-%{version}
 build_one cutefish-compositor-%{version} \
     -DCUTEFISH_PAM_CONFIG=%{_builddir}/%{name}-%{version}/cutefish-compositor-%{version}/data/cutefish-auth-fedora
 build_one cutefish-wallpapers-%{version}
@@ -504,12 +535,12 @@ rm -rf %{buildroot}%{_includedir}/ghostty \
        %{buildroot}%{_libdir}/cmake/ghostty-vt
 
 install -d %{buildroot}%{_prefix}/lib/tmpfiles.d
-install -m 644 %{SOURCE20} \
+install -m 644 %{SOURCE22} \
     %{buildroot}%{_prefix}/lib/tmpfiles.d/cutefish-dm.conf
 
 # The PAM substack has no upstream equivalent, so unlike the two stacks
 # replaced inside the source tree it is installed directly.
-install -m 644 %{SOURCE21} \
+install -m 644 %{SOURCE23} \
     %{buildroot}%{_sysconfdir}/pam.d/cutefish-dm-auth-substack
 
 # Each component installs its own gettext domain (cutefish-toolkit,
@@ -708,6 +739,20 @@ fi
 %{_bindir}/cutefish-preview
 %{_datadir}/applications/cutefish-preview.desktop
 
+%files clock
+%license cutefish-clock-%{version}/LICENSE
+%{_bindir}/cutefish-clock
+%{_bindir}/cutefish-clock-alarms
+%{_datadir}/applications/cutefish-clock.desktop
+%{_datadir}/dbus-1/services/org.cutefish.Clock.service
+%{_datadir}/dbus-1/services/org.cutefish.ClockAlarms.service
+%config(noreplace) %{_sysconfdir}/xdg/autostart/cutefish-clock-alarms.desktop
+
+%files disk-utility
+%license cutefish-disk-utility-%{version}/LICENSE
+%{_bindir}/cutefish-disk-utility
+%{_datadir}/applications/cutefish-disk-utility.desktop
+
 %files compositor
 # The upstream install already drops LICENSE and the protocol XML files into
 # the licenses directory under /usr/share, so an extra license macro line
@@ -735,6 +780,9 @@ fi
 %files desktop
 
 %changelog
+* Tue Dec 01 2026 Bloom Perez <valenplayer3000+code@gmail.com> - 0.1.0-1
+- Add cutefish-clock and cutefish-disk-utility to the nightly snapshot.
+
 * Tue Nov 17 2026 Bloom Perez <valenplayer3000+code@gmail.com> - 0.1.0-1
 - Nightly snapshot of the Cutefish desktop environment, packaged from the
   current upstream branches of the github.com/cutefishos repositories.

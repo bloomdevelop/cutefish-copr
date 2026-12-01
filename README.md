@@ -10,7 +10,7 @@ Builds the [Cutefish](https://github.com/cutefishos) desktop environment as
 Fedora RPMs and submits a fresh snapshot to a Copr project every day at
 00:00 UTC.
 
-One source package (`cutefish.spec`) contains all 18 upstream repositories and
+One source package (`cutefish.spec`) contains all 20 upstream repositories and
 produces one subpackage per component. `scripts/fetch-sources.sh` resolves the
 default-branch HEAD of each repository, so a nightly run packages whatever
 upstream shipped that day.
@@ -34,6 +34,8 @@ upstream shipped that day.
 - `cutefish-calendar`
 - `cutefish-calculator`
 - `cutefish-preview`
+- `cutefish-clock`
+- `cutefish-disk-utility`
 - `cutefish-wallpapers`
 - `cutefish-l10n`
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fetch the 18 cutefishos repositories at their default-branch HEAD (or at the
+# Fetch the 20 cutefishos repositories at their default-branch HEAD (or at the
 # commits pinned in sources.lock) and repack them as deterministic tarballs for
 # the cutefish source RPM. Also fetches libghostty-vt release tarballs needed
 # by cutefish-terminal.
@@ -41,6 +41,8 @@ repos=(
     cutefish-calendar=calendar
     cutefish-calculator=calculator
     cutefish-preview=preview
+    cutefish-clock=clock
+    cutefish-disk-utility=disk-utility
     cutefish-compositor=cutefish-compositor
     cutefish-wallpapers=wallpapers
 )
