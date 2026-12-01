@@ -39,6 +39,9 @@ upstream shipped that day.
 - `cutefish-wallpapers`
 - `cutefish-l10n`
 
+Clock and Disk Utility, and the rest of the changes in this nightly, are
+covered in the [Cutefish update announcement](https://x.com/cutefishos/status/2127568341166633244).
+
 ### Unavailable package
 
 | Package                 | Description                                                                                | Notes                                                                                                                                                                                                                                                                                                                                                                                                                    |
