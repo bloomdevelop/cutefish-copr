@@ -421,6 +421,14 @@ patch -p1 -d cutefish-qt-plugins-%{version} \
 cp %{SOURCE20} cutefish-dm-%{version}/data/cutefish-dm.pam
 cp %{SOURCE21} cutefish-dm-%{version}/data/cutefish-dm-greeter.pam
 
+# DM must also conflict with kmsconvt@tty1: kmscon never gets the VT under
+# the DM, segfaults, and its OnFailure=getty@tty1 would otherwise stop the DM
+# via Conflicts=getty@tty1 and SIGKILL the whole session (KillMode=mixed stays).
+sed -i -e 's/^Conflicts=getty@tty1.service$/Conflicts=getty@tty1.service kmsconvt@tty1.service/' \
+  -e 's/^After=getty@tty1.service systemd-user-sessions.service systemd-logind.service$/After=getty@tty1.service kmsconvt@tty1.service systemd-user-sessions.service systemd-logind.service/' \
+  cutefish-dm-%{version}/data/cutefish-dm.service
+grep -q 'kmsconvt@tty1.service' cutefish-dm-%{version}/data/cutefish-dm.service
+
 # Lock-screen auth (cutefish-auth): use password-auth instead of system-auth
 # so a typed password does not wait ~32s on pam_fprintd before pam_unix.
 # Fingerprint stays on the separate cutefish-auth-fingerprint stack.
