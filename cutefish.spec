@@ -421,6 +421,16 @@ patch -p1 -d cutefish-qt-plugins-%{version} \
 cp %{SOURCE20} cutefish-dm-%{version}/data/cutefish-dm.pam
 cp %{SOURCE21} cutefish-dm-%{version}/data/cutefish-dm-greeter.pam
 
+# Lock-screen auth (cutefish-auth): use password-auth instead of system-auth
+# so a typed password does not wait ~32s on pam_fprintd before pam_unix.
+# Fingerprint stays on the separate cutefish-auth-fingerprint stack.
+if [ -f cutefish-compositor-%{version}/data/cutefish-auth-fedora ]; then
+  sed -i -e 's/^auth[[:space:]]\+include[[:space:]]\+system-auth/auth        include      password-auth/' \
+    cutefish-compositor-%{version}/data/cutefish-auth-fedora
+  grep -q 'pam_nologin' cutefish-compositor-%{version}/data/cutefish-auth-fedora || \
+    sed -i '1i auth     requisite  pam_nologin.so' cutefish-compositor-%{version}/data/cutefish-auth-fedora
+fi
+
 %build
 # The components find each other through the staging tree until %install.
 rm -rf %{stage}
