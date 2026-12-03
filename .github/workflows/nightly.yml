@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: nightly
@@ -44,6 +44,17 @@ jobs:
       # The pins that this run used, for copying into sources.lock.
       - name: Show source manifest
         run: cat build/sources/sources.lock
+
+      - name: Refresh README pins table
+        run: |
+          ./scripts/update-readme-pins.sh build/sources/sources.lock "$(date -u +%F)"
+          git diff --quiet -- README.md && echo "README pins unchanged" || git diff -- README.md
+
+      - name: Commit and push README pins
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "docs: refresh upstream HEAD pins in README"
+          file_pattern: README.md
 
       # --nowait: Copr builds the SRPM for up to six hours, which is far
       # longer than this job's timeout.  Submit and let Copr run it; the build
