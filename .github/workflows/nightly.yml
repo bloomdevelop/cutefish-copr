@@ -47,8 +47,13 @@ jobs:
 
       - name: Refresh README pins table
         run: |
+          cp README.md /tmp/README.before
           ./scripts/update-readme-pins.sh build/sources/sources.lock "$(date -u +%F)"
-          git diff --quiet -- README.md && echo "README pins unchanged" || git diff -- README.md
+          if cmp -s /tmp/README.before README.md; then
+            echo "README pins unchanged"
+          else
+            echo "README pins changed"
+          fi
 
       - name: Commit and push README pins
         uses: stefanzweifel/git-auto-commit-action@v5
