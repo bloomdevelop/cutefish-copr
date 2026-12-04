@@ -38,14 +38,25 @@ jobs:
             exit 1
           fi
 
+      - name: Check for upstream changes
+        id: check
+        run: ./scripts/check-upstream.sh
+
       - name: Build nightly SRPM
+        if: steps.check.outputs.changed != 'false'
         run: ./scripts/make-nightly-srpm.sh
+
+      - name: Sync committed pins
+        if: steps.check.outputs.changed != 'false'
+        run: cp build/sources/sources.lock sources.lock
 
       # The pins that this run used, for copying into sources.lock.
       - name: Show source manifest
+        if: steps.check.outputs.changed != 'false'
         run: cat build/sources/sources.lock
 
       - name: Refresh README pins table
+        if: steps.check.outputs.changed != 'false'
         run: |
           cp README.md /tmp/README.before
           ./scripts/update-readme-pins.sh build/sources/sources.lock "$(date -u +%F)"
@@ -56,18 +67,23 @@ jobs:
           fi
 
       - name: Allow git in container checkout
+        if: steps.check.outputs.changed != 'false'
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Commit and push README pins
+        if: steps.check.outputs.changed != 'false'
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "docs: refresh upstream HEAD pins in README"
-          file_pattern: README.md
+          commit_message: "chore: refresh upstream HEAD pins (sources.lock + README)"
+          file_pattern: |
+            sources.lock
+            README.md
 
       # --nowait: Copr builds the SRPM for up to six hours, which is far
       # longer than this job's timeout.  Submit and let Copr run it; the build
       # page is printed by copr-cli.
       - name: Submit to Copr
+        if: steps.check.outputs.changed != 'false'
         env:
           COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
           COPR_PROJECT: ${{ vars.COPR_PROJECT }}
