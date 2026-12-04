@@ -112,4 +112,12 @@ printf '%s %s %s\n' "libghostty-vt" "release.files.ghostty.org" "$GHOSTTY_VT_VER
 
 sort -o "$tmp_lock" "$tmp_lock"
 cp "$tmp_lock" "$out/sources.lock"
+if [[ -f $here/sources.lock ]]; then
+    if cmp -s "$here/sources.lock" "$out/sources.lock"; then
+        echo "SOURCES_UNCHANGED: all upstream HEADs match $here/sources.lock, tarballs rebuilt from identical commits"
+    else
+        echo "SOURCES_CHANGED vs $here/sources.lock:"
+        diff "$here/sources.lock" "$out/sources.lock" || true
+    fi
+fi
 echo "wrote $(ls "$out"/*.tar.gz | wc -l) tarballs and $out/sources.lock"
