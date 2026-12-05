@@ -17,31 +17,31 @@ upstream shipped that day.
 
 ## Available packages
 
-| Package | Upstream repo | HEAD (synced 2026-12-03) |
+| Package | Upstream repo | HEAD (synced 2026-12-04) |
 | --- | --- | --- |
-| `cutefish-toolkit` | [cutefish-toolkit](https://github.com/cutefishos/cutefish-toolkit) | [8c0cd5434f50](https://github.com/cutefishos/cutefish-toolkit/commit/8c0cd5434f509170e7c503ea5065cba84ed6e63e) |
-| `cutefish-framework` | [cutefish-framework](https://github.com/cutefishos/cutefish-framework) | [c738f9b2bc5d](https://github.com/cutefishos/cutefish-framework/commit/c738f9b2bc5d6e58b0ff0d79b7269daa32602aeb) |
+| `cutefish-toolkit` | [cutefish-toolkit](https://github.com/cutefishos/cutefish-toolkit) | [dc2c22f979c3](https://github.com/cutefishos/cutefish-toolkit/commit/dc2c22f979c3656177747fbbe94cbfbf83bdd1ea) |
+| `cutefish-framework` | [cutefish-framework](https://github.com/cutefishos/cutefish-framework) | [a8890fd4cd54](https://github.com/cutefishos/cutefish-framework/commit/a8890fd4cd5472095a1f84dbaeec8ab5a0395f2c) |
 | `cutefish-qt-plugins` | [qt-plugins](https://github.com/cutefishos/qt-plugins) | [8d79992d3776](https://github.com/cutefishos/qt-plugins/commit/8d79992d37764b6e487b7e7a16c83eab6f4b69ee) |
 | `cutefish-icons` | [icons](https://github.com/cutefishos/icons) | [79e92537a2c6](https://github.com/cutefishos/icons/commit/79e92537a2c67d7023db9fd9395b36f09de18218) |
-| `cutefish-core` | [cutefish-core](https://github.com/cutefishos/cutefish-core) | [77e849021064](https://github.com/cutefishos/cutefish-core/commit/77e849021064a511b96d846bfedd5c57e2c4bddb) |
-| `cutefish-dm` | [cutefish-dm](https://github.com/cutefishos/cutefish-dm) | [36abaf4a7e44](https://github.com/cutefishos/cutefish-dm/commit/36abaf4a7e44430b0c3306330d7f80baa55bc052) |
-| `cutefish-filemanager` | [filemanager](https://github.com/cutefishos/filemanager) | [ba47a020a02a](https://github.com/cutefishos/filemanager/commit/ba47a020a02ac4234579883cf6762e4f43af3457) |
-| `cutefish-terminal` | [terminal](https://github.com/cutefishos/terminal) | [58a2ab6c6b2a](https://github.com/cutefishos/terminal/commit/58a2ab6c6b2a3e24f3fdc05b6310903b45b59113) |
+| `cutefish-core` | [cutefish-core](https://github.com/cutefishos/cutefish-core) | [701303e492d6](https://github.com/cutefishos/cutefish-core/commit/701303e492d6a5fe37de44e012a18b4a10c9544b) |
+| `cutefish-dm` | [cutefish-dm](https://github.com/cutefishos/cutefish-dm) | [8236a7e72c68](https://github.com/cutefishos/cutefish-dm/commit/8236a7e72c68de4d9013330dd0223f784130732d) |
+| `cutefish-filemanager` | [filemanager](https://github.com/cutefishos/filemanager) | [3493dd41a3e0](https://github.com/cutefishos/filemanager/commit/3493dd41a3e09ec9dd5b912316249304a5156df0) |
+| `cutefish-terminal` | [terminal](https://github.com/cutefishos/terminal) | [cb93f8da5857](https://github.com/cutefishos/terminal/commit/cb93f8da58578b8570c22292cf7a7d9ce4cd9d7f) |
 | `xdg-desktop-portal-cutefish` | [xdg-desktop-portal-cutefish](https://github.com/cutefishos/xdg-desktop-portal-cutefish) | [ae7c5f93b1ac](https://github.com/cutefishos/xdg-desktop-portal-cutefish/commit/ae7c5f93b1acc627926f0a5bf4dcbf4e8badfbc7) |
-| `cutefish-settings` | [settings](https://github.com/cutefishos/settings) | [e0ce505035b0](https://github.com/cutefishos/settings/commit/e0ce505035b0f88676ea6c92812e417317f80202) |
-| `cutefish-system-monitor` | [system-monitor](https://github.com/cutefishos/system-monitor) | [c7a537fee1c9](https://github.com/cutefishos/system-monitor/commit/c7a537fee1c9919cbc7e58bddde178e628aad6b2) |
-| `cutefish-text-editor` | [text-editor](https://github.com/cutefishos/text-editor) | [82f8b81b1bd2](https://github.com/cutefishos/text-editor/commit/82f8b81b1bd22fccd59b78ffc0f299b8e5200378) |
-| `cutefish-video-player` | [video-player](https://github.com/cutefishos/video-player) | [b31015e3083f](https://github.com/cutefishos/video-player/commit/b31015e3083f56a001e932ecda0aa68f51ec0478) |
-| `cutefish-calendar` | [calendar](https://github.com/cutefishos/calendar) | [06ea29d7ba11](https://github.com/cutefishos/calendar/commit/06ea29d7ba11701e0092c9ae272f3b4a3424881f) |
-| `cutefish-calculator` | [calculator](https://github.com/cutefishos/calculator) | [a9e2b182a56f](https://github.com/cutefishos/calculator/commit/a9e2b182a56f2eaa7a18460a19f24b46304fa451) |
-| `cutefish-preview` | [preview](https://github.com/cutefishos/preview) | [49734177b4d1](https://github.com/cutefishos/preview/commit/49734177b4d1a48f4beec2bfc8093670596224ce) |
-| `cutefish-clock` | [clock](https://github.com/cutefishos/clock) | [b7344db54bd3](https://github.com/cutefishos/clock/commit/b7344db54bd386ef144e27862a0cb3e6588559b6) |
-| `cutefish-disk-utility` | [disk-utility](https://github.com/cutefishos/disk-utility) | [8ee56769aaab](https://github.com/cutefishos/disk-utility/commit/8ee56769aaabef8173c092f20455f9cda97c1c04) |
+| `cutefish-settings` | [settings](https://github.com/cutefishos/settings) | [f53266a11700](https://github.com/cutefishos/settings/commit/f53266a117007d0f84c5d39e25cb7d00e1f6a27f) |
+| `cutefish-system-monitor` | [system-monitor](https://github.com/cutefishos/system-monitor) | [1d8f7eb6d197](https://github.com/cutefishos/system-monitor/commit/1d8f7eb6d1970cc29c56eb646b5eae86021b926a) |
+| `cutefish-text-editor` | [text-editor](https://github.com/cutefishos/text-editor) | [55219b3172c6](https://github.com/cutefishos/text-editor/commit/55219b3172c602de3fd41f8be3c5929326bc0a7b) |
+| `cutefish-video-player` | [video-player](https://github.com/cutefishos/video-player) | [09620b8ecbd9](https://github.com/cutefishos/video-player/commit/09620b8ecbd9d95f9c2caccc3228ddacac3b77a5) |
+| `cutefish-calendar` | [calendar](https://github.com/cutefishos/calendar) | [b57b824d19a5](https://github.com/cutefishos/calendar/commit/b57b824d19a56ecefb1b60aa19c7d0ac2d42f32c) |
+| `cutefish-calculator` | [calculator](https://github.com/cutefishos/calculator) | [e863c4f5cad8](https://github.com/cutefishos/calculator/commit/e863c4f5cad804da4ee2b27d7dc54d27c5b4aabd) |
+| `cutefish-preview` | [preview](https://github.com/cutefishos/preview) | [74e9ea95ed51](https://github.com/cutefishos/preview/commit/74e9ea95ed515dd4dffc204b80b900cd4105884b) |
+| `cutefish-clock` | [clock](https://github.com/cutefishos/clock) | [9827c7247814](https://github.com/cutefishos/clock/commit/9827c7247814aa1215b5c76c88f074ceb6bf89f2) |
+| `cutefish-disk-utility` | [disk-utility](https://github.com/cutefishos/disk-utility) | [d0f7bfe98837](https://github.com/cutefishos/disk-utility/commit/d0f7bfe9883759099824729763852e17da8e56c1) |
 | `cutefish-computer-use` | [cutefish-computer-use](https://github.com/cutefishos/cutefish-computer-use) | [785bf14844d4](https://github.com/cutefishos/cutefish-computer-use/commit/785bf14844d4e9e7b816f6a8bd29949a0b3b3e7b) |
-| `cutefish-compositor` | [cutefish-compositor](https://github.com/cutefishos/cutefish-compositor) | [13e23ea86126](https://github.com/cutefishos/cutefish-compositor/commit/13e23ea86126afd20c6bfd948ab5a725ea3e76a1) |
+| `cutefish-compositor` | [cutefish-compositor](https://github.com/cutefishos/cutefish-compositor) | [78bcbb9c7895](https://github.com/cutefishos/cutefish-compositor/commit/78bcbb9c78952cd8409436240a6ffdf92978b736) |
 | `cutefish-wallpapers` | [wallpapers](https://github.com/cutefishos/wallpapers) | [d0e37fb7e9a6](https://github.com/cutefishos/wallpapers/commit/d0e37fb7e9a6498b0d5f31c51a7df3facbae15c9) |
 
-Synced 2026-12-03. `scripts/fetch-sources.sh` packages default-branch HEAD each nightly, so hashes move daily.
+Synced 2026-12-04. `scripts/fetch-sources.sh` packages default-branch HEAD each nightly, so hashes move daily.
 - `cutefish-desktop` (meta-package, no upstream repo)
 - `cutefish-l10n` (localisations, built from all repos)
 
