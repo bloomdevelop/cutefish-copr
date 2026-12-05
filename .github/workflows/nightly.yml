@@ -58,10 +58,13 @@ jobs:
       - name: Refresh README pins table
         if: steps.check.outputs.changed != 'false'
         run: |
-          cp README.md /tmp/README.before
-          ./scripts/update-readme-pins.sh build/sources/sources.lock "$(date -u +%F)"
-          if cmp -s /tmp/README.before README.md; then
-            echo "README pins unchanged"
+          ./scripts/update-readme-pins.sh sources.lock "$(date -u +%F)"
+          git diff --stat -- sources.lock README.md
+          if git diff --quiet -- sources.lock; then
+            echo "pins unchanged after sync (unexpected)"
+          elif git diff --quiet -- README.md; then
+            echo "::error::sources.lock changed but README pins did not update"
+            exit 1
           else
             echo "README pins changed"
           fi
