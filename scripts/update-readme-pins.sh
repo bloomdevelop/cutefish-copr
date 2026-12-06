@@ -45,6 +45,24 @@ while i < n:
         continue
     out.append(line)
     i += 1
+# append rows for pinned packages missing from the table (new upstream repos)
+existing = set()
+for line in out:
+    if line.startswith('| `'):
+        try:
+            existing.add(line.split('`')[1])
+        except IndexError:
+            pass
+missing = [pkg for pkg in pins if len(pins[pkg][1]) == 40 and pkg not in existing]
+if missing:
+    # insert before the Synced footer line if present, else at end of table
+    insert_at = next((idx for idx, line in enumerate(out) if line.startswith('Synced ')), len(out))
+    for pkg in sorted(missing):
+        repo, sha = pins[pkg]
+        row = f"| `{pkg}` | [{repo}](https://github.com/cutefishos/{repo}) | [{sha[:12]}](https://github.com/cutefishos/{repo}/commit/{sha}) |"
+        out.insert(insert_at, row)
+        insert_at += 1
+    print(f"added missing README rows: {' '.join(sorted(missing))}", file=sys.stderr)
 with open(readme_path, 'w') as f:
     f.write('\n'.join(out) + '\n')
 print(f"updated README pins from {lock_path} ({len(pins)} entries, {date})")
