@@ -58,7 +58,9 @@ jobs:
       - name: Refresh README pins table
         if: steps.check.outputs.changed != 'false'
         run: |
-          ./scripts/update-readme-pins.sh sources.lock "$(date -u +%F)"
+          set -x
+          ls -l sources.lock build/sources/sources.lock
+          ./scripts/update-readme-pins.sh "$GITHUB_WORKSPACE/sources.lock" "$(date -u +%F)"
           git diff --stat -- sources.lock README.md
           if git diff --quiet -- sources.lock; then
             echo "pins unchanged after sync (unexpected)"
