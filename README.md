@@ -17,7 +17,7 @@ upstream shipped that day.
 
 ## Available packages
 
-| Package | Upstream repo | HEAD (synced 2026-12-06) |
+| Package | Upstream repo | HEAD (synced 2026-12-07) |
 | --- | --- | --- |
 | `cutefish-toolkit` | [cutefish-toolkit](https://github.com/cutefishos/cutefish-toolkit) | [b1e01a36d464](https://github.com/cutefishos/cutefish-toolkit/commit/b1e01a36d464fd36b8c542e32ad7bc40abb8eff8) |
 | `cutefish-framework` | [cutefish-framework](https://github.com/cutefishos/cutefish-framework) | [a8890fd4cd54](https://github.com/cutefishos/cutefish-framework/commit/a8890fd4cd5472095a1f84dbaeec8ab5a0395f2c) |
@@ -34,14 +34,14 @@ upstream shipped that day.
 | `cutefish-video-player` | [video-player](https://github.com/cutefishos/video-player) | [09620b8ecbd9](https://github.com/cutefishos/video-player/commit/09620b8ecbd9d95f9c2caccc3228ddacac3b77a5) |
 | `cutefish-calendar` | [calendar](https://github.com/cutefishos/calendar) | [b57b824d19a5](https://github.com/cutefishos/calendar/commit/b57b824d19a56ecefb1b60aa19c7d0ac2d42f32c) |
 | `cutefish-calculator` | [calculator](https://github.com/cutefishos/calculator) | [e863c4f5cad8](https://github.com/cutefishos/calculator/commit/e863c4f5cad804da4ee2b27d7dc54d27c5b4aabd) |
-| `cutefish-preview` | [preview](https://github.com/cutefishos/preview) | [74e9ea95ed51](https://github.com/cutefishos/preview/commit/74e9ea95ed515dd4dffc204b80b900cd4105884b) |
-| `cutefish-clock` | [clock](https://github.com/cutefishos/clock) | [2cf21a02d895](https://github.com/cutefishos/clock/commit/2cf21a02d8950d70a73c4c330fada6392dd7fe3f) |
+| `cutefish-preview` | [preview](https://github.com/cutefishos/preview) | [d2e9a35d5c5b](https://github.com/cutefishos/preview/commit/d2e9a35d5c5b0f508f588f4dabcad32714876cca) |
+| `cutefish-clock` | [clock](https://github.com/cutefishos/clock) | [52549a941dea](https://github.com/cutefishos/clock/commit/52549a941deaf9dab15927cff1e156b75f415b70) |
 | `cutefish-disk-utility` | [disk-utility](https://github.com/cutefishos/disk-utility) | [d0f7bfe98837](https://github.com/cutefishos/disk-utility/commit/d0f7bfe9883759099824729763852e17da8e56c1) |
 | `cutefish-computer-use` | [cutefish-computer-use](https://github.com/cutefishos/cutefish-computer-use) | [785bf14844d4](https://github.com/cutefishos/cutefish-computer-use/commit/785bf14844d4e9e7b816f6a8bd29949a0b3b3e7b) |
-| `cutefish-compositor` | [cutefish-compositor](https://github.com/cutefishos/cutefish-compositor) | [70e167a49144](https://github.com/cutefishos/cutefish-compositor/commit/70e167a491441a4c16e3fad867867c196928c7bb) |
+| `cutefish-compositor` | [cutefish-compositor](https://github.com/cutefishos/cutefish-compositor) | [0c964ce506af](https://github.com/cutefishos/cutefish-compositor/commit/0c964ce506af7d7657c05e1f21ea62afcc044f1c) |
 | `cutefish-wallpapers` | [wallpapers](https://github.com/cutefishos/wallpapers) | [d0e37fb7e9a6](https://github.com/cutefishos/wallpapers/commit/d0e37fb7e9a6498b0d5f31c51a7df3facbae15c9) |
 
-Synced 2026-12-06. `scripts/fetch-sources.sh` packages default-branch HEAD each nightly, so hashes move daily.
+Synced 2026-12-07. `scripts/fetch-sources.sh` packages default-branch HEAD each nightly, so hashes move daily.
 - `cutefish-desktop` (meta-package, no upstream repo)
 - `cutefish-l10n` (localisations, built from all repos)
 
