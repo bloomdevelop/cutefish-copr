@@ -61,11 +61,12 @@ jobs:
           set -x
           ls -l sources.lock build/sources/sources.lock README.md
           ./scripts/update-readme-pins.sh "$GITHUB_WORKSPACE/sources.lock" "$(date -u +%F)"
-          git -c diff.renames=false diff --stat -- sources.lock README.md
+          git diff --no-renames --stat -- sources.lock || true
+          git diff --no-renames --stat -- README.md || true
           git status --porcelain -- sources.lock README.md
-          if git -c diff.renames=false diff --quiet -- sources.lock; then
+          if git diff --no-renames --quiet -- sources.lock; then
             echo "pins unchanged after sync (unexpected)"
-          elif git -c diff.renames=false diff --quiet -- README.md; then
+          elif git diff --no-renames --quiet -- README.md; then
             echo "::error::sources.lock changed but README pins did not update"
             exit 1
           else
