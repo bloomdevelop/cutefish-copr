@@ -55,14 +55,18 @@ jobs:
         if: steps.check.outputs.changed != 'false'
         run: cat build/sources/sources.lock
 
+      - name: Allow git in container checkout
+        if: steps.check.outputs.changed != 'false'
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - name: Refresh README pins table
         if: steps.check.outputs.changed != 'false'
         run: |
           set -x
           ls -l sources.lock build/sources/sources.lock README.md
           ./scripts/update-readme-pins.sh "$GITHUB_WORKSPACE/sources.lock" "$(date -u +%F)"
-          git diff --no-renames --stat -- sources.lock || true
-          git diff --no-renames --stat -- README.md || true
+          git diff --no-renames --stat -- sources.lock
+          git diff --no-renames --stat -- README.md
           git status --porcelain -- sources.lock README.md
           if git diff --no-renames --quiet -- sources.lock; then
             echo "pins unchanged after sync (unexpected)"
@@ -72,10 +76,6 @@ jobs:
           else
             echo "README pins changed"
           fi
-
-      - name: Allow git in container checkout
-        if: steps.check.outputs.changed != 'false'
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Commit and push README pins
         if: steps.check.outputs.changed != 'false'
