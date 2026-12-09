@@ -808,6 +808,7 @@ fi
 %{_bindir}/cutefish-screenshot
 %{_libexecdir}/cutefish-auth-helper
 %{_datadir}/applications/cutefish-screenshot.desktop
+%{_datadir}/applications/cutefish-overview.desktop
 %{_datadir}/cutefish-compositor/
 %{_datadir}/licenses/cutefish-compositor/
 %config(noreplace) %{_sysconfdir}/pam.d/cutefish-auth
