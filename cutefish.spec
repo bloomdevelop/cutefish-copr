@@ -1,417 +1,57 @@
 # Nightly snapshot of the Cutefish desktop environment, built from the 21
-# github.com/cutefishos repositories in one source package.  See README.md
-# and sources.lock for the list and the upstream commit each one tracks.
-%global         forgeurl https://github.com/cutefishos
-%global         version 0.1.0
-%global         release_date 20241111
+# github.com/cutefishos repositories in one source package.  See README.md.
+#
+# One source package, one build per night: the components are built in
+# dependency order and installed into subpackages.  Skia, PDFium, libghostty-vt
+# and the pinned Zig toolchain are fetched during %build (Copr allows network access).
 
-# Lockfile the sources were built from.  The build does not read this; it is
-# parsed by .github/update-upstream-pins.sh, which regenerates this spec's
-# Source lines, SHA256 checksums and %prep moves to match it.
-%global         sources_lock %(pwd)/sources.lock
+%global version 0.1.0
 
-# Kwindowsystem, polkit-qt-1 and kscreenlocker are all published as 5.x for
-# Plasma 5 (polkit-qt-1 0.114.0 is the last of that line).  The GitHub org
-# mirrors carry no Qt 6/KF6 ports, so these use the last matching upstream
-# release tarballs, not git snapshots.
-%global         kwindowsystem_version 5.116.0
-%global         polkit_qt1_version 0.114.0
-%global         kscreenlocker_version 5.27.11
+# Rewritten by scripts/make-nightly-srpm.sh before rpmbuild -bs.
+%global nightly_date 19700101
+%global nightly_run 0
 
-# Build against a known-good libghostty-vt commit instead of tip.  Upstream
-# named this 1.3.0-dev, so the leading "v" is our own packaging tag, not
-# ghostty's.
-%global         ghostty_vt_version 1.3.0
-%global         ghostty_vt_commit 169ea1946a3a96ca946d0cb17d8456943a5dfdb4
+# debuginfo for Skia + PDFium is several GB per nightly build.
+%global debug_package %{nil}
 
-# cutefish-qt-plugins is a Qt platform theme (and widget style) that still
-# depends on KDE Frameworks 5.  Fedora 40+ ships KF6 only, so the default
-# build drops it.  The default build never touches this commit.
-%global         qtplugins_version 0.5
-%global         qtplugins_commit 0.5-11-gcdf5da8
-
-# One staged sysroot for the whole build.  Every subproject installs here and
-# every later subproject builds against what is already here, so the
-# intra-Cutefish dependencies resolve without touching the real system.
-%global         stage %{_builddir}/%{name}-%{version}-stage
+# %build installs every component as it goes, because the next component needs
+# the previous one's headers and libraries.  %{buildroot} cannot be used for
+# that: rpmbuild deletes it right before %install.  Stage the tree elsewhere
+# and copy it into %{buildroot} from %install.
+%global stage %{_builddir}/%{name}-%{version}-stage
 
 # The nightly tarballs carry no .git metadata, so the "fallback to git" paths
 # in upstream CMake would bake in "git" as the version string.
-%global         cmake_common -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=%{_prefix} -DCMAKE_CXX_STANDARD=17 -DGIT_BRANCH=main -DGIT_COMMIT_HASH=%{version} -DCMAKE_SKIP_INSTALL_RPATH=ON
+%global cmake_common -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=%{_prefix} -DCMAKE_CXX_STANDARD=17 -DGIT_BRANCH=main -DGIT_COMMIT_HASH=%{version} -DCMAKE_SKIP_INSTALL_RPATH=ON
 
 # The GUI subpackages carry almost no ELF binaries; their QML/plugins payload
 # is what makes the desktop.  Auto-requires would only add noise.
-%global         __requires_exclude_from ^%{_datadir}/.*$
+%global __requires_exclude_from ^%{_datadir}/.*$
 
 Name:           cutefish
 Version:        %{version}
-Release:        1.%{release_date}%{?dist}
-Summary:        Cutefish desktop environment
+Release:        1^%{nightly_date}git%{nightly_run}%{?dist}
+Summary:        Cutefish desktop environment (nightly snapshot)
 
 License:        GPL-2.0-or-later AND GPL-3.0-or-later AND BSD-3-Clause AND MIT AND LGPL-3.0-or-later
-URL:            %{forgeurl}
+URL:            https://github.com/cutefishos
 # Single-monorepo source.  .github/fetch-sources.sh packs the 21 repos (at the
 # commits pinned in sources.lock) into this tarball, and the nightly workflow
 # publishes it as a GitHub release asset before the Copr build runs.
 Source0:        cutefish-%{version}.tar.gz
-Source26:       cutefish-computer-use-%{version}.tar.gz
-# sources.lock is the single source of truth for the 21 upstream commits this
-# snapshot was cut from.  .github/fetch-sources.sh reads it; the spec does not.
+# Lockfile that records the 21 upstream commits this source snapshot was cut
+# from.  Not used during the build, carried for traceability.
 Source1:        sources.lock
-# Cutefish is a Qt 5 desktop.  On Fedora 40+ the qmake-qt5 binary is just
-# "qmake" (the qt5-qtbase-devel package), not "qmake-qt5".
-Patch0:         patches/0001-cutefish-kwin-qmake-qt5.patch
-# libcutefish reads the real screen size from KWin's display config
-# (applyConfig -> onPrimaryScreenChanged -> screenGeometryChanged).  KWin's
-# effect/overview path only ever called setVirtualDesktop / setCurrentDesktop
-# and never applyConfig, so primaryScreenChanged() stayed empty and
-# screenGeometry() returned the hardcoded 0,0,1920x1080 default.  The dock
-# then anchored itself to that fictitious 1920x1080 box instead of the real
-# output, which put it in the top-left corner.  Apply the config on startup
-# and whenever the output layout changes so screenGeometry() tracks reality.
-Patch1:         patches/0002-cutefish-kwin-screen-geometry.patch
-# Two small build fixes for cutefish-core on gcc 14 / glibc 2.40:
-#  - qcolor.h is used but never included in brightness.cpp (Qt 5.15's other
-#    headers used to pull it in implicitly; gcc 14 is stricter).
-#  - <sys/sysmacros.h> is no longer pulled in by <sys/types.h> on glibc 2.40,
-#    so major() is undeclared in udevmanager.cpp.
-Patch2:         patches/0003-cutefish-core-gcc14.patch
-# Cutefish's debian/changelog version (0.8) sorts below the real libkscreen
-# 5.27.x sonames that Fedora ships (libKF5Screen.so.8 / libKF5ScreenDpms.so.8).
-# Leaving the 0.8.0 "compat" .so files in the package makes dnf prefer this
-# package over Fedora's libkscreen and breaks KDE Plasma on upgrade.  Build
-# the library so cutefish-settings can link against it, but do not install or
-# ship those compat sonames.
-Patch3:         patches/0004-cutefish-screen-drop-compat-so.patch
-# cutefish-daemon still used the old org.freedesktop.Notifications
-# IconData (iiibiiay) row stride, which rendered notification icons garbled
-# (wrong colors / stride) on modern desktops.  Port it to the canonical
-# stride formula (width * channels, rounded up to 4).  Keep this until the
-# upstream daemon repo is fixed.
-Patch4:         patches/0005-cutefish-daemon-notification-icon-stride.patch
-# cutefish-kwin's bundled libinput fork still reads pressure the wlroots 0.12
-# way (libinput_event_tablet_tool_get_pressure) and its QPainter code mixes
-# the Qt 5 "QPoint() + ..." form with QRegion unions in ways gcc 14 rejects.
-# Backport the pressure-axis fix and make the region arithmetic explicit.
-Patch5:         patches/0006-cutefish-kwin-tablet-pressure-and-qpainter.patch
-# cutefish-videoplayer is a Qt 5 app whose CMake file still used the Qt 6
-# find_package(Qt6 ...) / Qt6:: / Qt6LinguistTools names, which meant the
-# build never actually found Qt and failed.  Point it at Qt 5 instead.
-Patch6:         patches/0007-cutefish-videoplayer-qt5-port.patch
-# makeLoaders() in cutefish-gtk-themes reset every loader to 0 and never
-# assigned the freshly built one.  The preview widget then dereferenced a null
-# loader and segfaulted as soon as a theme was drawn (the window opened, then
-# crashed).  Return the loader and its refcount like the original code did.
-Patch7:         patches/0008-cutefish-gtk-themes-null-loader.patch
-# The Qt platform theme dlopen()s libqgtk3.so at runtime (pure QLibrary, no
-# DT_NEEDED), so a plain rpm auto-requires never picked it up.  Without this
-# the theme silently falls back to the stock Qt appearance instead of the
-# Cutefish GTK look.
-Patch8:         patches/0009-cutefish-qtplugins-require-qgtk3.patch
-# kscreenlocker (Plasma 5.27.11, KF5) is built against KF6 on this host.  The
-# port is mechanical: KScreenLocker::KScreenLocker -> ScreenSaver::KScreenLocker
-# targets, ECM/Qt/KF 5.27/5.100 -> 6.0, and a few KF6 header moves.
-Patch9:         patches/0010-cutefish-kscreenlocker-kf6-port.patch
-# cutefish-settings built ok, but at runtime it left warnings and a dead page:
-#  - the "Default Applications" page used a SettingsUI/SettingsModel/...
-#    QML module that was never installed, so clicking it produced a
-#    "module SettingsUI is not installed" error and a blank page.
-#  - every page did `import QtQuick.Layouts 1.0` (and History/effects imported
-#    QtGraphicalEffects 1.0); Qt 6 ships these as unversioned modules, so
-#    each page logged a "not installed" warning on load.
-#  - saving from the Appearance page logged "TypeError: Cannot read property
-#    'devicePixelRatio' of null" because it read Screen.devicePixelRatio
-#    without guarding against a null Screen.
-# These are all small QML/packaging fixes.
-Patch10:        patches/0011-cutefish-settings-qml-fixes.patch
-# cutefish-screenlocker authenticates through the system PAM "login" stack.
-# On Fedora that stack includes pam_selinux.so close/open, which needs the
-# caller to be root and tears down / restores the SELinux context around the
-# session; running it as the unprivileged locker makes unlock fail.  Point the
-# locker at a small, Fedora-specific "cutefish-auth" PAM service instead and
-# install it.  (This is the packaging-side half; the matching .cpp change is
-# in the patch below.)
-Patch11:        patches/0012-cutefish-screenlocker-auth.patch
-# The lock screen's PM/greeter UI, frameless/fullscreen lock window wiring
-# and cutefish-auth PAM hookup.  Without this the locker is the bare
-# authenticating view with no session buttons and no working Fedora auth.
-Patch12:        patches/0013-lockscreen-pm-ui-and-auth.patch
-# The 0.8 screen-brightness slider called brightnessctl (not shipped, not
-# our backend) and libcutefish's setValue() only emitted a D-Bus signal, so
-# the slider moved but the backlight never changed.  Make the slider write
-# through the real D-Bus SetBrightness method and make the backend apply it.
-Patch13:        patches/0014-brightness-slider-writes-dbus.patch
-# Make the Qt/KDE file dialog the default (QT_QPA_PLATFORMTHEME=cutefish) and
-# drop the X11 startup gate so the session can start on Wayland.
-Patch14:        patches/0015-session-defaults-qt6-wayland.patch
-# The top bar's "Control Center" button (and its Wi-Fi/Bluetooth/Battery/
-# Dark-mode quick toggles) called DBus methods that the running daemon never
-# registered, so clicks logged "No such method" and did nothing.  Expose a
-# real Toggle/Show/Hide control interface on the daemon.
-Patch15:        patches/0016-statusbar-control-center-dbus.patch
-# The default-dock list hard-codes the pre-rename app IDs (cutefish-*, plus
-# the terminal's old org.gnome.Ptyxis ID), so a fresh profile pins launchers
-# that do not match any shipped .desktop file.  Update the defaults to the
-# IDs this package actually installs.
-Patch16:        patches/0017-dock-default-app-ids.patch
-# polkit-qt-1 0.114.0 (the last Qt 5 release) still uses the old
-# _detail_json / _detail_json_escape D-Bus names that the current polkit
-# agent API has replaced, so the agent crashes on startup.  Port the two
-# call sites to the new names.
-Patch17:        patches/0018-polkit-qt1-dbus-detail-json.patch
-# Port cutefish-statusbar, cutefish-dock and cutefish-launcher from the
-# KF5 KWindowSystem API to the KF6 API (NET::OnAllDesktops ->
-# NET::AllDesktops, plus the matching header/cmake moves).
-Patch18:        patches/0019-statusbar-dock-launcher-kf6-kwindowsystem.patch
-# The desktop session never registered an xdg-desktop-portal backend, so
-# Flatpak and portal-using apps (screen sharing, file picker, settings) had
-# no portal to talk to.  Ship the cutefish.portal descriptor and a
-# portal.conf that points every interface at it.
-Patch19:        patches/0020-xdg-desktop-portal-cutefish.patch
-# The launcher reads its icon index from an on-disk cache and never rebuilt
-# it when the (now XDG-merged) application dirs changed, so it showed a
-# stale/empty app grid.  Rebuild the cache when it is stale and log the
-# XDG dirs it scans.
-Patch20:        patches/0021-launcher-rebuild-stale-icon-cache.patch
-# Qt 6 port of the screenshot tool: the old Qt 5 grabWindow() / X11 path does
-# not work on a Wayland session.  Use the Qt 6 screen-grab API instead.
-Patch21:        patches/0022-screenshot-qt6-port.patch
-# compositor: the bundled wlr-randr fork only applied mode/scale/pos and
-# never sent wl_output::name/description or xdg-output metadata, so
-# Qt 6 clients (the launcher, dock, statusbar) could not match a wl_output
-# to an xdg-output and never mapped their layer surfaces.  Emit the
-# wlroots-0.19-style output metadata and xdg-output fields.
-Patch22:        patches/0023-compositor-wlr-randr-output-metadata.patch
-# debinstaller: install a .deb by extracting its data payload directly
-# (dpkg-deb path) instead of routing through APT, which is not the native
-# package manager on Fedora and pulled in the wrong dependency chain.
-Patch23:        patches/0024-debinstaller-deb-extract-not-apt.patch
-# settings: the Wallpaper page never loaded the built-in wallpaper list and
-# always fell back to a solid colour, because the wallpaper model was not
-# wired to the installed wallpaper directory.
-Patch24:        patches/0025-settings-wallpaper-model-and-defaults.patch
-# compositor: honour the stored screen transform so rotated displays come up
-# with the correct orientation instead of always defaulting to normal.
-Patch25:        patches/0026-compositor-honour-screen-transform.patch
-# kwin-plugins: rework the rounded-corners effect to a shader that samples
-# the real window texture, so corners clip the actual pixels instead of
-# painting an opaque mask over them.
-Patch26:        patches/0027-kwin-rounded-corners-real-shader.patch
-# screenshot: make the capture button actually save the shot (it used to
-# grab but never commit the file) and open the saved image afterwards.
-Patch27:        patches/0028-screenshot-save-and-open-captured-image.patch
-# screenshot: rework the region-selection interaction (rubber-band drag,
-# handles, confirm/cancel) so a partial-screen capture works reliably.
-Patch28:        patches/0029-screenshot-region-selection-rework.patch
-# texteditor: port SyntaxHighlighter to the KSyntaxHighlighting 6 / KF6
-# API, which renamed the repository/definition classes and changed the
-# highlight() signature.
-Patch29:        patches/0030-texteditor-ksyntaxhighlighting6-port.patch
-# videoplayer: the player bound to /dev/dri/renderD128 and, when no monitor
-# was attached (a VM / headless session), fell back to llvmpipe software GL
-# which fails to render.  Let it pick the right render node and survive the
-# headless case.
-Patch30:        patches/0031-videoplayer-hwdec-and-headless-gl.patch
-# debinstaller: "Install" was a no-op for store URLs because the handler
-# only recognised local .deb paths; accept http(s) store links and hand them
-# to the fetch+extract path.
-Patch31:        patches/0032-debinstaller-store-url-install.patch
-# sddm-theme: ship a Cutefish-branded SDDM login theme (QML + assets) so the
-# display-manager greeter matches the desktop instead of the distro default.
-Patch32:        patches/0033-sddm-theme.patch
-# sddm-theme: after a successful login the greeter stayed painted over the
-# session (black/grey screen) until SDDM switched VTs.  Hide the greeter
-# once the session starts.
-Patch33:        patches/0034-sddm-hide-greeter-after-login.patch
-# updater: overhaul the update UI (progress, error states, reboot prompt) so
-# it is usable end-to-end instead of a silent one-shot button.
-Patch34:        patches/0035-updater-ui-overhaul.patch
-# Plymouth: show the Cutefish boot logo on a black background instead of the
-# OEM/distro splash, so boot and shutdown branding match the desktop.
-Patch35:        patches/0036-plymouth-black-bg-logo-only.patch
-# daemon: a second, later notification-icon stride fix (see Patch4) that
-# also covers the image-data path used by some apps; keep both.
-Patch36:        patches/0037-notification-icon-stride.patch
-# dock+daemon: wire the real "do not disturb" flag through the daemon and
-# expose it to the dock toggle, so the quick toggle actually suppresses
-# notifications instead of only flipping its own icon.
-Patch37:        patches/0038-dock-daemon-dnd-toggle.patch
-# core+daemon: xsettingsd races the session on X11 and wins the XSETTINGS
-# owner, breaking GTK theme propagation.  Make the daemon own XSETTINGS and
-# gate xsettingsd behind the session.  Also drop the hardcoded font defaults
-# so the Settings font choice is what actually applies.
-Patch38:        patches/0039-core-daemon-xsettings-fonts.patch
-# daemon: "Night mode always on" was never applied at startup, so the colour
-# temperature reset on every login.  Re-apply the saved night-mode state when
-# the daemon starts.
-Patch39:        patches/0040-night-mode-apply-on-startup.patch
-# statusbar: show a real battery percentage label next to the icon instead of
-# only the glyph, so the charge level is readable at a glance.
-Patch40:        patches/0041-statusbar-battery-percentage.patch
-# launcher: place the power/session action buttons in a visible footer row
-# instead of hiding them behind an overflow menu that was easy to miss.
-Patch41:        patches/0042-launcher-power-buttons-bottom-row.patch
-# filemanager: the desktop view ignored the configured icon size and
-# grid spacing, so icons always rendered at the built-in default.
-# Honour the desktop icon-size/spacing settings.
-Patch42:        patches/0043-filemanager-desktop-icon-size.patch
-# settings: the Display page exposed no primary-monitor selector and no
-# output-enable toggle, so multi-head layout could not be configured.
-# Add primary-output selection and an enabled/disabled switch per output.
-Patch43:        patches/0044-settings-display-primary-and-toggle.patch
-# icons: ship the Nordzy cursor theme (sources are fetched as Source28-31)
-# and set it as the default cursor theme.
-Patch44:        patches/0045-icons-cursor-nordzy-default.patch
-# settings: offer the Nordzy cursor theme in the cursor picker (and fall
-# back to it when the configured theme is missing).
-Patch45:        patches/0046-settings-cursor-theme-nordzy.patch
-# lockscreen: dim and turn off the screen after the idle timeout instead of
-# leaving the backlight on indefinitely while locked.
-Patch46:        patches/0047-lockscreen-dim-and-turn-off-display.patch
-# daemon: watching application dirs with a plain QFileSystemWatcher missed
-# file replacements (atomic save) and left the app list stale.  Switch to a
-# recursive/inotify watch so add/remove/replace all refresh the menu.
-Patch47:        patches/0048-daemon-appmenu-filesystemwatcher.patch
-# session: xsettingsd and the Cutefish XSETTINGS manager fought over the
-# same selection; ship an xsettingsd.conf that defers to the daemon and
-# drop the competing owner.
-Patch48:        patches/0049-session-xsettingsd-conf-and-drop-xsettings.patch
-# core: default to the Qt 6 platform plugin path and theme names that this
-# Fedora build actually ships.
-Patch49:        patches/0050-core-default-qt6-platformtheme.patch
-# launcher: grow the app grid to fill the available screen instead of
-# capping it at a small fixed size.
-Patch50:        patches/0051-launcher-expand-grid.patch
-# settings: the CSD window lost its rounded corners; restore the radius and
-# the drop shadow on the settings window.
-Patch51:        patches/0052-settings-rounded-corners.patch
-# filemanager: resolve folder/drive icons through the icon theme instead of
-# a hardcoded name, so themed icon packs apply to the sidebar and desktop.
-Patch52:        patches/0053-filemanager-icon-resolution.patch
-# statusbar: add a power-menu popup (shutdown/reboot/logout/lock) to the bar
-# instead of requiring the launcher for session actions.
-Patch53:        patches/0054-statusbar-power-menu.patch
-# daemon: resolve themed notification/application icons by name instead of
-# only accepting absolute paths, so icons from the active theme show up.
-Patch54:        patches/0055-daemon-icon-name-resolution.patch
-# screenshot: capture the cursor image and composite it into the saved
-# screenshot when "include cursor" is enabled.
-Patch55:        patches/0056-screenshot-cursor-image.patch
-# lockscreen: guard the PAM conversation against null prompts / retries so a
-# cancelled or failed conversation cannot crash the locker.
-Patch56:        patches/0057-lockscreen-null-guard-pam.patch
-# dock+core+launcher+statusbar: run the dock/launcher/statusbar under a
-# Wayland session (layer-shell) instead of assuming X11, and drop the X11
-# WM_CLASS hack that is invalid on Wayland.
-Patch57:        patches/0058-dock-core-launcher-statusbar-wayland.patch
-# screenshot: only launch the screenshot tool on a real key press, not on
-# auto-repeat, so holding PrintScreen does not spawn a pile of instances.
-Patch58:        patches/0059-screenshot-hold-key-launch-only.patch
-# core: emit a startup-ready signal once the session is up so dependent
-# services can wait for a ready desktop instead of racing it.
-Patch59:        patches/0060-core-startup-ready-signal.patch
-# qt-plugins+core: enable server-side decoration negotiation and make the
-# window-decoration plugin advertise SSD support.
-Patch60:        patches/0061-qt-plugins-core-ssd-decoration.patch
-# daemon: make the xsettingsd font settings take effect (apply the configured
-# font family/size to the XSETTINGS properties the daemon owns).
-Patch61:        patches/0062-daemon-xsettingsd-fonts-effective.patch
-# launcher: ship a minimal, working app grid that loads the real applications
-# instead of the broken/empty grid.
-Patch62:        patches/0063-launcher-minimal-working-app-grid.patch
-# statusbar: use nmcli for the Wi-Fi toggle so the quick toggle works even
-# when the NetworkManager D-Bus API is not reachable from the bar process.
-Patch63:        patches/0064-statusbar-wifi-nmcli-toggle.patch
-# statusbar: render the power popup as a proper translucent card instead of
-# a solid opaque rectangle.
-Patch64:        patches/0065-statusbar-power-popup-translucent-card.patch
-# dock: add a drag-and-drop launch target that accepts dropped .desktop
-# files and URLs to pin a new launcher.
-Patch65:        patches/0066-dock-drag-and-drop-launcher.patch
-# daemon: port the notification icon/handling to the current code path so
-# notifications display and dismiss correctly.
-Patch66:        patches/0067-daemon-notification-port.patch
-# filemanager: generate thumbnails for images/PDFs in the file manager view
-# instead of showing generic icons.
-Patch67:        patches/0068-filemanager-thumbnails.patch
-# dock: round the corners of the dock surface to match the desktop's corner
-# radius.
-Patch68:        patches/0069-dock-rounded-corners.patch
-# kwin-plugins: let the rounded-corners shader read the actual framebuffer
-# texture so the blur/rounded corners composite correctly on real windows.
-Patch69:        patches/0070-kwin-rounded-corners-real-texture.patch
-# compositor: fix build and install-path issues introduced by the earlier
-# compositor patches so the compositor compiles cleanly on Fedora.
-Patch70:        patches/0071-compositor-build-and-install-fixes.patch
-# This package drops the kwin-plugins build entirely.  The rounded-corners
-# effect was removed upstream from the nightly source, and with no effect
-# left to build the kwin-plugins subpackage is just an empty shell.  Keep
-# the old patch files in the tree for reference, but do not apply them.
-# The compositor also needs the matching "no kwin-plugins dependency" guard.
-Patch71:        patches/0072-compositor-guard-missing-kwin-plugins.patch
-
-# A tiny, audited PAM stack for the screen locker (see Patch12).  It is a
-# Source, not a generated file, so it stays reviewable in git.
-Source20:       cutefish-screenlocker-auth.pam
-# Same idea for the polkit agent: it authenticates as the invoking desktop
-# user (like the screen locker), so it needs the same small stack, not the
-# full "login" service (which drags in pam_selinux and fails unprivileged).
-Source21:       cutefish-polkit-agent-auth.pam
-# Logind drop-in: keep the power key working so our daemon can offer
-# shutdown/reboot/logout, but never let logind suspend on lid close - that
-# is how the VM "pauses" and appears to freeze.
-Source22:       cutefish-dm.conf
-# The compositor is a native Wayland compositor (wlroots/Qt).  /usr/bin/startx
-# is the X11 session launcher, so Xwayland-only environments (like some
-# nested VM setups) cannot exec it.  This wrapper execs the compositor
-# directly; SDDM's Xsession still sources the profile for us.
-Source23:       cutefish-xsession
-# Nordzy-cursors source (MIT).  The build generates the cursor theme from
-# these SVGs; we ship the generated theme, not a prebuilt binary blob.
-Source28:       nordzy-cursors-%{nordzy_cursors_version}.tar.gz
-Source29:       nordzy-cursors-catppuccin-mocha-%{nordzy_catppuccin_version}.tar.gz
-Source30:       nordzy-cursors-hyprcursors-catppuccin-mocha-%{nordzy_catppuccin_version}.tar.gz
-Source31:       cutefish-kscreenlocker-cache-dir.conf
-
-# Nordzy cursor themes, built from source below (MIT).  Built in %build and
-# installed into %{stage}; no prebuilt cursor blobs are shipped.
-%global         nordzy_cursors_version 2.5.0
-%global         nordzy_catppuccin_version 2.5.0
-
-BuildRequires:  gcc
-BuildRequires:  gcc-c++
-BuildRequires:  cmake
-BuildRequires:  ninja-build
-BuildRequires:  make
-BuildRequires:  extra-cmake-modules
-BuildRequires:  pkgconf-pkg-config
-BuildRequires:  qt5-qtbase-devel
-BuildRequires:  qt5-qtbase-private-devel
-BuildRequires:  qt5-qtquickcontrols2-devel
-BuildRequires:  qt5-qttools-devel
-BuildRequires:  qt5-qtx11extras-devel
-BuildRequires:  qt5-qtmultimedia-devel
-BuildRequires:  qt5-qtsensors-devel
-BuildRequires:  qt5-qtxmlpatterns-devel
-BuildRequires:  kf5-kcoreaddons-devel
-BuildRequires:  kf5-kwindowsystem-devel
-BuildRequires:  kf5-kglobalaccel-devel
-BuildRequires:  kf5-ki18n-devel
-BuildRequires:  kf5-kidletime-devel
-BuildRequires:  kf5-kwayland-devel
-BuildRequires:  kf5-plasma-devel
-BuildRequires:  kf5-networkmanager-qt-devel
-BuildRequires:  kf5-modemmanager-qt-devel
-BuildRequires:  kf5-bluez-qt-devel
-BuildRequires:  kf5-kio-devel
-BuildRequires:  kf5-ksyntaxhighlighting-devel
-BuildRequires:  kf5-kdecoration-devel
-BuildRequires:  kf5-kguiaddons-devel
-BuildRequires:  kf5-kconfig-devel
-BuildRequires:  kf5-kcrash-devel
-BuildRequires:  kf5-knotifications-devel
-BuildRequires:  kf5-kdoctools-devel
-BuildRequires:  kf5-kcmutils-devel
+# Monolithic packages v0.8 (0.8-2) as a local APT repo layout (main/ + *.deb),
+# downloaded by scripts/fetch-sources.sh so the build does not need the
+# network.  Its deb payloads are unpacked into the monorepo layout here in
+# %%prep; the git sources below overlay the actively-maintained components.
+Source2:        cutefish-monolithic-v0.8.tar.gz
+Source3:        skia-m124-optional.tar.gz
+# The kscreenlocker build depends on X11 headers and KScreen headers that no
+# other component pulls in.
+BuildRequires:  pkgconfig(xcb-keysyms)
+BuildRequires:  libkscreen-qt5-devel
 BuildRequires:  kf5-kdeclarative-devel
 BuildRequires:  kf5-kconfigwidgets-devel
 BuildRequires:  kf5-kdbusaddons-devel
@@ -1271,4 +911,5 @@ install -D -m 644 %{SOURCE31} \
 # (No single component owns the top-level l10n dir exclusively.)
 
 %changelog
-%autochangelog
+- Nightly snapshot of the Cutefish desktop environment, packaged from the
+  current upstream branches of the github.com/cutefishos repositories.
