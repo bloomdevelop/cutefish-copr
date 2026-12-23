@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: '0 0 * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild and resubmit to Copr even if upstream HEADs match sources.lock (e.g. after a packaging fix)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -43,24 +48,24 @@ jobs:
         run: ./scripts/check-upstream.sh
 
       - name: Build nightly SRPM
-        if: steps.check.outputs.changed != 'false'
+        if: ${{ inputs.force || steps.check.outputs.changed != 'false' }}
         run: ./scripts/make-nightly-srpm.sh
 
       - name: Sync committed pins
-        if: steps.check.outputs.changed != 'false'
+        if: ${{ inputs.force || steps.check.outputs.changed != 'false' }}
         run: cp build/sources/sources.lock sources.lock
 
       # The pins that this run used, for copying into sources.lock.
       - name: Show source manifest
-        if: steps.check.outputs.changed != 'false'
+        if: ${{ inputs.force || steps.check.outputs.changed != 'false' }}
         run: cat build/sources/sources.lock
 
       - name: Allow git in container checkout
-        if: steps.check.outputs.changed != 'false'
+        if: ${{ inputs.force || steps.check.outputs.changed != 'false' }}
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Refresh README pins table
-        if: steps.check.outputs.changed != 'false'
+        if: ${{ inputs.force || steps.check.outputs.changed != 'false' }}
         run: |
           set -x
           ls -l sources.lock build/sources/sources.lock README.md
@@ -78,7 +83,7 @@ jobs:
           fi
 
       - name: Commit and push README pins
-        if: steps.check.outputs.changed != 'false'
+        if: ${{ inputs.force || steps.check.outputs.changed != 'false' }}
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: refresh upstream HEAD pins (sources.lock + README)"
@@ -90,7 +95,7 @@ jobs:
       # longer than this job's timeout.  Submit and let Copr run it; the build
       # page is printed by copr-cli.
       - name: Submit to Copr
-        if: steps.check.outputs.changed != 'false'
+        if: ${{ inputs.force || steps.check.outputs.changed != 'false' }}
         env:
           COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
           COPR_PROJECT: ${{ vars.COPR_PROJECT }}

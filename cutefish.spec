@@ -440,6 +440,12 @@ cmake_build() {
   DESTDIR="$STAGE" cmake --install "$b"
 }
 
+# Skia and PDFium are not vendored in the tarballs; their pinned revisions
+# are fetched here (Copr builds have network access). Dropped by 85733b4,
+# which broke COPR builds from 2026-12-23 ("Skia is missing").
+(cd _src/cutefish-toolkit-%{version} && ./scripts/fetch-skia.sh)
+(cd _src/cutefish-framework-%{version} && ./scripts/fetch-pdfium.sh)
+
 # 1. cutefish-toolkit (ships Skia; other components link against it)
 cmake_build _src/cutefish-toolkit-%{version} -DBUILD_TESTING=OFF
 
