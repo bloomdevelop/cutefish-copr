@@ -136,6 +136,7 @@ BuildRequires:  libical-devel
 BuildRequires:  gtest-devel
 BuildRequires:  librsvg2-devel
 BuildRequires:  gtk-update-icon-cache
+BuildRequires:  dbus-tools
 BuildRequires:  rust
 BuildRequires:  cargo
 
@@ -471,7 +472,9 @@ cmake_build _src/cutefish-core-%{version} \
 cmake_build _src/cutefish-dm-%{version}
 
 # 8. cutefish-filemanager
-cmake_build _src/cutefish-filemanager-%{version}
+# BUILD_TESTING=OFF: upstream tests require dbus-run-session (dbus-tools,
+# added above) and the nightly build does not run %check; broke COPR 11583030.
+cmake_build _src/cutefish-filemanager-%{version} -DBUILD_TESTING=OFF
 
 # 9. libghostty-vt (static, vendored Zig build) then cutefish-terminal
 GHOSTTY_DIR="$PWD/_src/cutefish-terminal-%{version}/_deps/libghostty-vt-%{ghostty_vt_version}"
