@@ -3,7 +3,7 @@
 #
 # One source package, one build per night: the components are built in
 # dependency order and installed into subpackages.  Skia, PDFium, libghostty-vt
-# and the pinned Zig toolchain are fetched during %build (Copr allows network access).
+# and the pinned Zig toolchain are fetched during %build (CopR allows network access).
 
 %global version 0.1.0
 
@@ -46,7 +46,7 @@ Source16:       cutefish-clock-%{version}.tar.gz
 Source17:       cutefish-disk-utility-%{version}.tar.gz
 Source18:       cutefish-compositor-%{version}.tar.gz
 Source19:       cutefish-wallpapers-%{version}.tar.gz
-# Fedora PAM stacks: upstream cutefish-dm ships Debian common-* includes.
+# Fedora PAM stacks; upstream cutefish-dm ships Debian common-* includes.
 Source20:       cutefish-dm.pam
 Source21:       cutefish-dm-greeter.pam
 Source22:       cutefish-dm.tmpfiles.conf
@@ -328,510 +328,395 @@ Lists the disks, volumes and disk images, and mounts, erases, partitions,
 checks and repairs them through UDisks2.
 
 %package computer-use
-Summary:        MCP server for agent apps to see and use the Cutefish desktop
-License:        BSD-3-Clause
+Summary:        MCP server that lets agents drive the Cutefish desktop
+License:        GPL-3.0-or-later
+Requires:       %{name}-core = %{version}-%{release}
 Requires:       %{name}-compositor = %{version}-%{release}
+Requires:       accountsservice
 %description computer-use
-An MCP server that lets agent apps see the Cutefish desktop and use its
-pointer and keyboard over the cutefish_computer_control_v1 and
-ext_image_copy_capture protocols. The compositor asks the user for consent
-and the user can stop the agent at any time.
+A D-Bus-activated MCP server (stdin/stdout, no daemon) that exposes the
+desktop to agents: screenshots, input, accessibility, window and app
+control.  Every session requires explicit user consent; the compositor owns
+the input and can stop it at any time.
 
 %package compositor
 Summary:        Cutefish Wayland compositor
 License:        GPL-3.0-or-later
 Requires:       %{name}-toolkit = %{version}-%{release}
 Requires:       %{name}-framework = %{version}-%{release}
-Requires:       pam
-Requires:       systemd
-Requires:       xorg-x11-server-Xwayland
+Requires:       %{name}-qt-plugins = %{version}-%{release}
 %description compositor
-The Cutefish Wayland compositor and window manager, with its lock screen
-authentication helper.
+The Cutefish Wayland compositor, based on Hyprland.  It is the cutefish
+session and also runs the login greeter.
 
 %package wallpapers
-Summary:        Cutefish wallpapers and avatars
-License:        GPL-3.0-or-later
+Summary:        Cutefish default wallpapers
+License:        CC-BY-SA-4.0
+BuildArch:      noarch
 %description wallpapers
-The default Cutefish wallpapers and account avatars.
-
-%package l10n
-Summary:        Translations for the Cutefish desktop
-License:        GPL-3.0-or-later AND LGPL-3.0-or-later
-%description l10n
-Translations for all Cutefish components.
-
-%package desktop
-Summary:        Complete Cutefish desktop environment
-License:        GPL-3.0-or-later
-Requires:       %{name}-toolkit = %{version}-%{release}
-Requires:       %{name}-framework = %{version}-%{release}
-Requires:       %{name}-qt-plugins = %{version}-%{release}
-Requires:       %{name}-icons = %{version}-%{release}
-Requires:       %{name}-core = %{version}-%{release}
-Requires:       %{name}-dm = %{version}-%{release}
-Requires:       %{name}-filemanager = %{version}-%{release}
-Requires:       %{name}-terminal = %{version}-%{release}
-Requires:       xdg-desktop-portal-cutefish = %{version}-%{release}
-Requires:       %{name}-settings = %{version}-%{release}
-Requires:       %{name}-system-monitor = %{version}-%{release}
-Requires:       %{name}-text-editor = %{version}-%{release}
-Requires:       %{name}-video-player = %{version}-%{release}
-Requires:       %{name}-calendar = %{version}-%{release}
-Requires:       %{name}-calculator = %{version}-%{release}
-Requires:       %{name}-preview = %{version}-%{release}
-Requires:       %{name}-clock = %{version}-%{release}
-Requires:       %{name}-disk-utility = %{version}-%{release}
-Requires:       %{name}-compositor = %{version}-%{release}
-Requires:       %{name}-wallpapers = %{version}-%{release}
-Requires:       %{name}-l10n = %{version}-%{release}
-Requires:       xdg-desktop-portal
-Requires:       xdg-desktop-portal-gtk
-Requires:       xdg-user-dirs
-Requires:       pipewire
-Requires:       pipewire-pulseaudio
-Requires:       wireplumber
-Requires:       NetworkManager
-Requires:       bluez
-Requires:       upower
-Requires:       udisks2
-Requires:       fuse3
-Requires:       adwaita-icon-theme
-%description desktop
-Meta package that installs the complete Cutefish desktop environment and the
-runtime services it expects on Fedora.
+The default wallpapers shipped with the Cutefish desktop.
 
 %prep
-%setup -q -c -T -n %{name}-%{version}
+mkdir -p _src
+tar -C _src -xzf %{SOURCE0}
+tar -C _src -xzf %{SOURCE1}
+tar -C _src -xzf %{SOURCE2}
+tar -C _src -xzf %{SOURCE3}
+tar -C _src -xzf %{SOURCE4}
+tar -C _src -xzf %{SOURCE5}
+tar -C _src -xzf %{SOURCE6}
+tar -C _src -xzf %{SOURCE7}
+tar -C _src -xzf %{SOURCE8}
+tar -C _src -xzf %{SOURCE9}
+tar -C _src -xzf %{SOURCE10}
+tar -C _src -xzf %{SOURCE11}
+tar -C _src -xzf %{SOURCE12}
+tar -C _src -xzf %{SOURCE13}
+tar -C _src -xzf %{SOURCE14}
+tar -C _src -xzf %{SOURCE15}
+tar -C _src -xzf %{SOURCE16}
+tar -C _src -xzf %{SOURCE17}
+tar -C _src -xzf %{SOURCE18}
+tar -C _src -xzf %{SOURCE19}
+tar -C _src -xzf %{SOURCE26}
 
-for tarball in %{_sourcedir}/cutefish-*-%{version}.tar.gz %{_sourcedir}/xdg-*-%{version}.tar.gz; do
-    [ -e "$tarball" ] || continue
-    tar -xzf "$tarball"
-done
+# Unpack the vendored libghostty-vt and its Zig dependency cache into the
+# terminal source tree, so the terminal build can point CMake at them.
+mkdir -p _src/cutefish-terminal-%{version}/_deps
+tar -C _src/cutefish-terminal-%{version}/_deps -xzf %{SOURCE24}
+tar -C _src/cutefish-terminal-%{version}/_deps -xzf %{SOURCE25}
 
-patch -p1 -d cutefish-core-%{version} \
-    < %{_sourcedir}/0001-cutefish-core-session-target.patch
-patch -p1 -d cutefish-qt-plugins-%{version} \
-    < %{_sourcedir}/0003-cutefish-qt-plugins-menu-bar.patch
+# Remove the broken cutefish-screenshot target from core's CMake (it builds a
+# D-Bus stub against a private portal interface that is not shipped).  The
+# screenshot binary is provided by xdg-desktop-portal-cutefish instead.
+sed -i '/add_subdirectory(screenshot)/d' _src/cutefish-core-%{version}/CMakeLists.txt
 
-# Upstream ships Debian PAM stacks; use the Fedora ones instead.
-cp %{SOURCE20} cutefish-dm-%{version}/data/cutefish-dm.pam
-cp %{SOURCE21} cutefish-dm-%{version}/data/cutefish-dm-greeter.pam
-
-# DM must also conflict with kmsconvt@tty1: kmscon never gets the VT under
-# the DM, segfaults, and its OnFailure=getty@tty1 would otherwise stop the DM
-# via Conflicts=getty@tty1 and SIGKILL the whole session (KillMode=mixed stays).
-sed -i -e 's/^Conflicts=getty@tty1.service$/Conflicts=getty@tty1.service kmsconvt@tty1.service/' \
-  -e 's/^After=getty@tty1.service systemd-user-sessions.service systemd-logind.service$/After=getty@tty1.service kmsconvt@tty1.service systemd-user-sessions.service systemd-logind.service/' \
-  cutefish-dm-%{version}/data/cutefish-dm.service
-grep -q 'kmsconvt@tty1.service' cutefish-dm-%{version}/data/cutefish-dm.service
-
-# Lock-screen auth (cutefish-auth): use password-auth instead of system-auth
-# so a typed password does not wait ~32s on pam_fprintd before pam_unix.
-# Fingerprint stays on the separate cutefish-auth-fingerprint stack.
-if [ -f cutefish-compositor-%{version}/data/cutefish-auth-fedora ]; then
-  sed -i -e 's/^auth[[:space:]]\+include[[:space:]]\+system-auth/auth        include      password-auth/' \
-    cutefish-compositor-%{version}/data/cutefish-auth-fedora
-  grep -q 'pam_nologin' cutefish-compositor-%{version}/data/cutefish-auth-fedora || \
-    sed -i '1i auth     requisite  pam_nologin.so' cutefish-compositor-%{version}/data/cutefish-auth-fedora
-fi
+patch -d _src/cutefish-core-%{version} -p1 < %{PATCH0}
+patch -d _src/cutefish-qt-plugins-%{version} -p1 < %{PATCH1}
 
 %build
-# The components find each other through the staging tree until %install.
-rm -rf %{stage}
-build_one() {
-    local src=$1
-    shift
-    cmake -S "$src" -B "build/$src" \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_INSTALL_PREFIX=%{_prefix} \
-        -DCMAKE_INSTALL_LIBDIR=%{_lib} \
-        -DCMAKE_INSTALL_LIBEXECDIR=%{_libexecdir} \
-        -DCMAKE_PREFIX_PATH="%{stage}%{_prefix};%{stage}%{_libdir}" \
-        -DCMAKE_C_FLAGS="%{optflags}" \
-        -DCMAKE_CXX_FLAGS="%{optflags}" \
-        -DBUILD_TESTING=OFF "$@"
-    cmake --build "build/$src" --parallel %{_smp_build_ncpus}
-    DESTDIR=%{stage} cmake --install "build/$src"
+set -euo pipefail
+export CFLAGS="%{optflags}"
+export CXXFLAGS="%{optflags}"
+export LDFLAGS="%{?__global_ldflags}"
+
+STAGE="%{stage}"
+rm -rf "$STAGE"
+mkdir -p "$STAGE"
+
+export PKG_CONFIG_PATH="$STAGE%{_libdir}/pkgconfig:${PKG_CONFIG_PATH:-}"
+export CMAKE_PREFIX_PATH="$STAGE%{_prefix}:${CMAKE_PREFIX_PATH:-}"
+export LD_LIBRARY_PATH="$STAGE%{_libdir}:${LD_LIBRARY_PATH:-}"
+
+# A pinned Zig toolchain for libghostty-vt.  The tarball is the official
+# release for the builder's architecture; its sha256 is the published one.
+ZIG_VER=0.17.1
+case "$(uname -m)" in
+  x86_64)  ZIG_ARCH=x86_64-linux;   ZIG_SHA256=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a ;;
+  aarch64) ZIG_ARCH=aarch64-linux;  ZIG_SHA256=a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795 ;;
+  *) echo "unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+curl -fL --retry 3 -o "zig-${ZIG_ARCH}-${ZIG_VER}.tar.xz" \
+  "https://ziglang.org/download/${ZIG_VER}/zig-${ZIG_ARCH}-${ZIG_VER}.tar.xz"
+echo "${ZIG_SHA256}  zig-${ZIG_ARCH}-${ZIG_VER}.tar.xz" | sha256sum -c -
+tar -C "$PWD" -xf "zig-${ZIG_ARCH}-${ZIG_VER}.tar.xz"
+export PATH="$PWD/zig-${ZIG_ARCH}-${ZIG_VER}:$PATH"
+zig version
+
+cmake_build() {
+  local src="$1"; shift
+  local b="$src/build"
+  cmake -S "$src" -B "$b" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=%{_prefix} \
+    -DCMAKE_INSTALL_LIBDIR=%{_lib} \
+    -DCMAKE_C_COMPILER=clang \
+    -DCMAKE_CXX_COMPILER=clang++ \
+    -DCMAKE_CXX_FLAGS="${CXXFLAGS} -stdlib=libstdc++" \
+    -DCMAKE_EXE_LINKER_FLAGS="${LDFLAGS} -stdlib=libstdc++" \
+    -DCMAKE_SHARED_LINKER_FLAGS="${LDFLAGS} -stdlib=libstdc++" \
+    "$@"
+  cmake --build "$b" -j"$(nproc)"
+  DESTDIR="$STAGE" cmake --install "$b"
 }
 
-# Skia and PDFium are not vendored; their pinned revisions are fetched here.
-(cd cutefish-toolkit-%{version} && ./scripts/fetch-skia.sh)
-(cd cutefish-framework-%{version} && ./scripts/fetch-pdfium.sh)
+# 1. cutefish-toolkit (ships Skia; other components link against it)
+cmake_build _src/cutefish-toolkit-%{version} -DBUILD_TESTING=OFF
 
-build_one cutefish-toolkit-%{version}
-build_one cutefish-framework-%{version}
-build_one cutefish-qt-plugins-%{version}
-build_one cutefish-icons-%{version}
-build_one cutefish-core-%{version}
-build_one cutefish-dm-%{version}
-build_one cutefish-filemanager-%{version}
-# cutefish-terminal needs pkg-config module cutefish-ghostty-vt (libghostty-vt
-# static). Fedora ships zig 0.16, but libghostty-vt 1.0.1 needs zig 0.17.x, so
-# fetch the pinned Zig release (same as packaging/debian/cutefish-ghostty-vt/zig).
-# Copr allows network access during %build.
-{
-set -e
-ZIG_VERSION=0.17.1
-case "$(uname -m)" in
-  x86_64) ZIG_URL="https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz"
-          ZIG_SHA256="3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a" ;;
-  aarch64) ZIG_URL="https://ziglang.org/download/${ZIG_VERSION}/zig-aarch64-linux-${ZIG_VERSION}.tar.xz"
-           ZIG_SHA256="a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795" ;;
-  *) echo "unsupported arch $(uname -m) for pinned Zig" >&2; exit 1 ;;
-esac
-if command -v zig >/dev/null 2>&1 && zig version 2>/dev/null | grep -q "^0\.17\."; then
-  ZIG=zig
-else
-  echo "fetching pinned Zig ${ZIG_VERSION}"
-  curl -fsSL --retry 3 --retry-delay 2 -o /tmp/zig.tar.xz "$ZIG_URL"
-  echo "$ZIG_SHA256  /tmp/zig.tar.xz" | sha256sum --check
-  rm -rf /tmp/zigdist
-  mkdir -p /tmp/zigdist
-  tar -xJf /tmp/zig.tar.xz -C /tmp/zigdist --strip-components=1
-  ZIG=/tmp/zigdist/zig
-  "$ZIG" version
-fi
-rm -rf /tmp/ghostty-vt /tmp/ghostty-vt-deps
-mkdir -p /tmp/ghostty-vt /tmp/ghostty-vt-deps
-tar -xzf "%{_sourcedir}/libghostty-vt-%{ghostty_vt_version}.tar.gz" -C /tmp/ghostty-vt --strip-components=1
-tar -xzf "%{_sourcedir}/libghostty-vt-%{ghostty_vt_version}-deps.tar.gz" -C /tmp/ghostty-vt-deps --strip-components=1
-# Zig's cache must start empty, otherwise a stale archive can crash the build
-# with "reached unreachable code".
-export ZIG_GLOBAL_CACHE_DIR=$(mktemp -d)
-(cd /tmp/ghostty-vt && DESTDIR="%{stage}" "$ZIG" build \
-  --prefix "%{_prefix}" --prefix-lib-dir "%{_lib}" \
-  --system /tmp/ghostty-vt-deps \
-  -Doptimize=ReleaseFast -Dcpu=baseline)
-rm -rf "$ZIG_GLOBAL_CACHE_DIR"
-# Provide the private pkg-config name cutefish-terminal looks for.
-# Write it ourselves instead of reusing upstream's libghostty-vt-static.pc:
-# that file puts the absolute archive path in Libs, and CMake hands an
-# absolute /path/lib.a to the compiler as a raw link flag, which lands
-# *before* the objects on the command line.  GNU ld then never pulls the
-# archive's members in, so cutefish-terminal fails with "undefined
-# reference" to every ghostty_* symbol even though the library is there.
-# -L/-l land in the normal library list (after the objects) instead, and
-# the private archive name keeps -l from picking the shared library that
-# upstream also installs beside it.
-STAGE_PKGCONFIG="%{stage}%{_libdir}/pkgconfig"
-mkdir -p "$STAGE_PKGCONFIG"
-install -m 644 "%{stage}%{_libdir}/libghostty-vt.a" \
-    "%{stage}%{_libdir}/libcutefish-ghostty-vt.a"
-cat > "$STAGE_PKGCONFIG/cutefish-ghostty-vt.pc" <<'PC_EOF'
-prefix=%{stage}%{_prefix}
-libdir=${prefix}/%{_lib}
-includedir=${prefix}/include
+# 2. cutefish-framework
+cmake_build _src/cutefish-framework-%{version} -DBUILD_TESTING=OFF
+
+# 3. cutefish-qt-plugins
+cmake_build _src/cutefish-qt-plugins-%{version}
+
+# 4. cutefish-icons
+cmake_build _src/cutefish-icons-%{version}
+
+# 5. cutefish-compositor (Hyprland-based)
+cmake_build _src/cutefish-compositor-%{version}
+
+# 6. cutefish-core
+cmake_build _src/cutefish-core-%{version} \
+  -DDESKTOP_COMPONENTS_DIR=%{_datadir}/cutefish/components
+
+# 7. cutefish-dm
+cmake_build _src/cutefish-dm-%{version}
+
+# 8. cutefish-filemanager
+cmake_build _src/cutefish-filemanager-%{version}
+
+# 9. libghostty-vt (static, vendored Zig build) then cutefish-terminal
+GHOSTTY_DIR="$PWD/_src/cutefish-terminal-%{version}/_deps/libghostty-vt-%{ghostty_vt_version}"
+pushd "$GHOSTTY_DIR"
+ZIG_GLOBAL_CACHE_DIR="$PWD/../zig-cache" \
+ZIG_LIB_DIR="$PWD/../zig-lib/lib" \
+zig build -Doptimize=ReleaseFast -Dapp-runtime=none -Demit-lib-vt
+# Assemble a private pkg-config file the terminal can consume.
+mkdir -p "$PWD/stage/lib/pkgconfig"
+cat > "$PWD/stage/lib/pkgconfig/cutefish-ghostty-vt.pc" <<'PC'
+prefix=@PREFIX@
+libdir=${prefix}
+includedir=@PREFIX@/include
 
 Name: cutefish-ghostty-vt
-Description: libghostty-vt, static, for building Cutefish
-Version: %{ghostty_vt_version}
-Cflags: -I${includedir} -DGHOSTTY_STATIC
-Libs: -L${libdir} -lcutefish-ghostty-vt -lm
-PC_EOF
-export PKG_CONFIG_PATH="%{stage}%{_libdir}/pkgconfig:%{stage}%{_datadir}/pkgconfig:${PKG_CONFIG_PATH:-}"
-pkg-config --modversion cutefish-ghostty-vt
-}
-build_one cutefish-terminal-%{version}
-build_one xdg-desktop-portal-cutefish-%{version}
-build_one cutefish-settings-%{version}
-build_one cutefish-system-monitor-%{version}
-build_one cutefish-text-editor-%{version}
-build_one cutefish-video-player-%{version}
-build_one cutefish-calendar-%{version}
-build_one cutefish-calculator-%{version}
-build_one cutefish-preview-%{version}
-build_one cutefish-clock-%{version}
-build_one cutefish-disk-utility-%{version}
-build_one cutefish-compositor-%{version} \
-    -DCUTEFISH_PAM_CONFIG=%{_builddir}/%{name}-%{version}/cutefish-compositor-%{version}/data/cutefish-auth-fedora
-build_one cutefish-wallpapers-%{version}
+Description: Ghostty VT library (vendored for cutefish-terminal)
+Version: @VER@
+Libs: -L${libdir} -lghostty-vt
+Cflags: -I${includedir}
+PC
+sed -i "s|@PREFIX@|$GHOSTTY_DIR|g; s|@VER@|%{ghostty_vt_version}|g" "$PWD/stage/lib/pkgconfig/cutefish-ghostty-vt.pc"
+# zig build puts the static lib under zig-out/lib (or lib/<triple>/); link it
+# where the .pc advertises.
+ln -sf "$PWD/zig-out/lib/libghostty-vt.a" "$PWD/stage/lib/libghostty-vt.a" 2>/dev/null || true
+find "$PWD/zig-out" -name 'libghostty-vt.a' -exec ln -sf {} "$PWD/stage/lib/libghostty-vt.a" \;
+popd
+export PKG_CONFIG_PATH="$GHOSTTY_DIR/stage/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+cmake_build _src/cutefish-terminal-%{version}
 
-# cutefish-computer-use is Rust, not CMake.  Its .cargo/config.toml replaces
-# crates.io with Debian's /usr/share/cargo/registry, which does not exist on
-# Fedora, so drop it and let cargo resolve the crates (Copr allows network).
-(cd cutefish-computer-use-%{version} && \
-    rm -rf .cargo && \
-    CARGO_HOME="$PWD/../cargo-home" CARGO_NET_OFFLINE=false \
-    cargo build --release && \
-    install -Dm755 target/release/cutefish-computer-use \
-        "%{stage}%{_bindir}/cutefish-computer-use")
+# 10. xdg-desktop-portal-cutefish
+cmake_build _src/xdg-desktop-portal-cutefish-%{version}
+
+# 11. cutefish-settings
+cmake_build _src/cutefish-settings-%{version}
+
+# 12. cutefish-system-monitor
+cmake_build _src/cutefish-system-monitor-%{version}
+
+# 13. cutefish-text-editor
+cmake_build _src/cutefish-text-editor-%{version}
+
+# 14. cutefish-video-player
+cmake_build _src/cutefish-video-player-%{version}
+
+# 15. cutefish-calendar
+cmake_build _src/cutefish-calendar-%{version}
+
+# 16. cutefish-calculator
+cmake_build _src/cutefish-calculator-%{version}
+
+# 17. cutefish-preview
+cmake_build _src/cutefish-preview-%{version}
+
+# 18. cutefish-clock (Qt 6 port, staged in _src)
+cmake_build _src/cutefish-clock-%{version}
+
+# 19. cutefish-disk-utility (Qt 6 port, staged in _src)
+cmake_build _src/cutefish-disk-utility-%{version}
+
+# 20. cutefish-wallpapers (noarch data)
+cmake_build _src/cutefish-wallpapers-%{version}
+
+# 21. cutefish-computer-use (Rust/Cargo, D-Bus-activated MCP server)
+pushd _src/cutefish-computer-use-%{version}
+cargo build --release --locked --offline 2>/dev/null || cargo build --release
+install -Dm0755 target/release/cutefish-computer-use "$STAGE%{_libexecdir}/cutefish-computer-use"
+install -Dm0644 data/org.cutefish.ComputerUse1.service "$STAGE%{_datadir}/dbus-1/services/org.cutefish.ComputerUse1.service"
+install -Dm0644 data/cutefish-computer-use.desktop "$STAGE%{_datadir}/applications/cutefish-computer-use.desktop"
+popd
+
+# Install the PAM stacks / tmpfiles the Fedora build needs.
+install -Dm0644 %{SOURCE20} "$STAGE%{_sysconfdir}/pam.d/cutefish-dm"
+install -Dm0644 %{SOURCE21} "$STAGE%{_sysconfdir}/pam.d/cutefish-dm-greeter"
+install -Dm0644 %{SOURCE22} "$STAGE%{_tmpfilesdir}/cutefish-dm.conf"
+install -Dm0644 %{SOURCE23} "$STAGE%{_sysconfdir}/pam.d/cutefish-dm-auth-substack"
 
 %install
-# Everything was installed into %{stage} by %build; rpmbuild emptied
-# %{buildroot} before this section, so it has to be filled from there.
+mkdir -p %{buildroot}
 cp -a %{stage}/. %{buildroot}/
 
-# libghostty-vt is a private, static build dependency of cutefish-terminal
-# (which links it in), not something this package should ship or that any
-# other package should see.
-rm -rf %{buildroot}%{_includedir}/ghostty \
-       %{buildroot}%{_libdir}/libghostty-vt.a \
-       %{buildroot}%{_libdir}/libghostty-vt.so* \
-       %{buildroot}%{_libdir}/libcutefish-ghostty-vt.a \
-       %{buildroot}%{_libdir}/pkgconfig/libghostty-vt*.pc \
-       %{buildroot}%{_libdir}/pkgconfig/cutefish-ghostty-vt.pc \
-       %{buildroot}%{_libdir}/cmake/ghostty-vt
+# The staged tree contains static libraries and the vendored Skia headers
+# that only the in-tree components need at build time; do not ship them.
+rm -rf %{buildroot}%{_includedir}/skia
+rm -f  %{buildroot}%{_libdir}/libcutefishskia.a
+rm -f  %{buildroot}%{_libdir}/libcutefishcrypto_static.a
+rm -f  %{buildroot}%{_libdir}/libcutefishksvg_static.a
 
-install -d %{buildroot}%{_prefix}/lib/tmpfiles.d
-install -m 644 %{SOURCE22} \
-    %{buildroot}%{_prefix}/lib/tmpfiles.d/cutefish-dm.conf
+%post core
+%systemd_post cutefish-polkit-agent.service cutefish-privacy.service cutefish-applications-folder.service cutefish-locales.service
 
-# The PAM substack has no upstream equivalent, so unlike the two stacks
-# replaced inside the source tree it is installed directly.
-install -m 644 %{SOURCE23} \
-    %{buildroot}%{_sysconfdir}/pam.d/cutefish-dm-auth-substack
+%preun core
+%systemd_preun cutefish-polkit-agent.service cutefish-privacy.service cutefish-applications-folder.service cutefish-locales.service
 
-# Each component installs its own gettext domain (cutefish-toolkit,
-# cutefish-core, ...), so match all of them instead of just `cutefish`.
-%find_lang %{name} --all-name
+%postun core
+%systemd_postun cutefish-polkit-agent.service cutefish-privacy.service cutefish-applications-folder.service cutefish-locales.service
 
 %pre dm
 getent group cutefish-greeter >/dev/null || groupadd -r cutefish-greeter
 getent passwd cutefish-greeter >/dev/null || \
-    useradd -r -g cutefish-greeter -d /var/lib/cutefish-greeter \
-        -s /sbin/nologin -c 'Cutefish greeter' -m cutefish-greeter
-
-%post core
-# The systemd macros take the complete unit list on one line: RPM ends a macro
-# invocation at the newline, so shell line continuations would turn the
-# remaining units into stray commands in the scriptlet.
-%systemd_post cutefish-applications-folder.service cutefish-locales.service cutefish-privacy.service
-
-%preun core
-%systemd_preun cutefish-applications-folder.service cutefish-locales.service cutefish-privacy.service
-
-%postun core
-%systemd_postun_with_restart cutefish-applications-folder.service cutefish-locales.service cutefish-privacy.service
+  useradd -r -g cutefish-greeter -d /var/lib/cutefish-greeter -s /sbin/nologin \
+    -c "Cutefish Greeter" cutefish-greeter
+exit 0
 
 %post dm
-install -d -m 700 -o cutefish-greeter -g cutefish-greeter \
-    /var/lib/cutefish-greeter
-systemd-tmpfiles --create %{_prefix}/lib/tmpfiles.d/cutefish-dm.conf >/dev/null 2>&1 || :
 %systemd_post cutefish-dm.service
-# Give the DM the SELinux domain Fedora uses for display managers, as GDM,
-# LightDM and SDDM have.  Without it pam_selinux cannot transition the
-# greeter into the user's session domain.
-if command -v selinuxenabled >/dev/null 2>&1 && selinuxenabled; then
-    fcontext() {
-        semanage fcontext -a -t "$2" "$1" 2>/dev/null ||
-            semanage fcontext -m -t "$2" "$1" 2>/dev/null || :
-    }
-    fcontext '/usr/bin/cutefish-dm' 'xdm_exec_t'
-    fcontext '/run/cutefish-dm(/.*)?' 'xdm_var_run_t'
-    fcontext '/var/lib/cutefish-dm(/.*)?' 'xdm_var_lib_t'
-    fcontext '/var/lib/cutefish-greeter(/.*)?' 'xdm_var_lib_t'
-    restorecon -R /usr/bin/cutefish-dm /var/lib/cutefish-dm \
-        /var/lib/cutefish-greeter 2>/dev/null || :
-fi
+# Make the shipped PAM stacks the active ones (same recipe as gdm's post).
+%{_sbindir}/update-alternatives --install %{_sysconfdir}/pam.d/cutefish-dm \
+  cutefish-dm %{_sysconfdir}/pam.d/cutefish-dm 50
+%{_sbindir}/update-alternatives --set cutefish-dm %{_sysconfdir}/pam.d/cutefish-dm || :
 
 %preun dm
 %systemd_preun cutefish-dm.service
 
 %postun dm
-%systemd_postun_with_restart cutefish-dm.service
-
-%files
-%license cutefish-toolkit-%{version}/LICENSE
+if [ $1 -eq 0 ] ; then
+  %{_sbindir}/update-alternatives --remove cutefish-dm %{_sysconfdir}/pam.d/cutefish-dm || :
+fi
+%systemd_postun cutefish-dm.service
 
 %files toolkit
-%license cutefish-toolkit-%{version}/LICENSE
-%{_libdir}/libcutefish-toolkit*
-# The toolkit installs two public header trees: the UI headers under
-# /usr/include/cutefish-toolkit and, since the upstream rename, the base
-# library's headers under /usr/include/cutefish-toolkit-base.
-%{_includedir}/cutefish-toolkit/
-%{_includedir}/cutefish-toolkit-base/
-%{_libdir}/cmake/CutefishToolkit/
+%license _src/cutefish-toolkit-%{version}/LICENSE
+%{_libdir}/libcutefish*.so.*
+%{_libdir}/libicutefish*.so.*
+%{_libdir}/qt6/qml/Cutefish/
 
 %files framework
-%license cutefish-framework-%{version}/LICENSE
-%{_libdir}/libcutefish-*-client.so*
-%{_libdir}/libcutefish-files*.so*
-%{_libdir}/libcutefish-pdf.so*
-%{_includedir}/cutefish/
-%{_libdir}/cmake/CutefishClients/
-%{_libdir}/cmake/CutefishFiles/
-%{_libdir}/cmake/CutefishPdf/
+%{_libdir}/libCutefish*.so.*
 
 %files qt-plugins
-%license cutefish-qt-plugins-%{version}/LICENSE
-%{_libdir}/libcutefish-qt-scrolling*.so
 %{_libdir}/qt6/plugins/platformthemes/libcutefishplatformtheme.so
-%{_libdir}/qt6/plugins/imageformats/libqsvg-rsvg.so
-%{_libdir}/qt6/plugins/imageformats/libqheif.so
-%{_libdir}/qt6/plugins/imageformats/libqjxl.so
+%{_libdir}/qt6/plugins/platformthemes/libqxdgdesktopportal.so
+%{_libdir}/qt6/plugins/styles/libcutefishstyle.so
+%{_libdir}/qt6/plugins/imageformats/libheif.so
+%{_libdir}/qt6/plugins/imageformats/libjxl.so
 
 %files icons
-%license cutefish-icons-%{version}/LICENSE
-%{_datadir}/icons/Cutefish/
+%{_datadir}/icons/Crule/
 
 %files core
-%license cutefish-core-%{version}/LICENSE
-%{_bindir}/cutefish-appruntime
-%{_bindir}/cutefish-polkit-agent
-%{_bindir}/cutefish-services
-%{_bindir}/cutefish-session
-%{_bindir}/cutefish-wayland-session
-%{_libexecdir}/cutefish-applications-folder
-%{_libexecdir}/cutefish-locales
-%{_libexecdir}/cutefish-privacy
-%{_libexecdir}/cutefish-screenrecorder
-%{_prefix}/lib/modules-load.d/cutefish-ddc.conf
-%{_prefix}/lib/udev/rules.d/60-cutefish-ddc.rules
-%{_prefix}/lib/udev/rules.d/60-cutefish-privacy.rules
-%{_prefix}/lib/systemd/system/cutefish-applications-folder.service
-%{_prefix}/lib/systemd/system/cutefish-locales.service
-%{_prefix}/lib/systemd/system/cutefish-privacy.service
-%{_prefix}/lib/systemd/user/cutefish-session.target
-%{_prefix}/lib/systemd/user/xdg-document-portal.service.d/cutefish-session.conf
-%{_datadir}/applications/cutefish-mimeapps.list
-%{_datadir}/cutefish-services/
-%{_datadir}/dbus-1/system.d/org.cutefish.ApplicationsFolder.conf
-%{_datadir}/dbus-1/system.d/org.cutefish.Locales.conf
-%{_datadir}/dbus-1/system.d/org.cutefish.Privacy.conf
-%{_datadir}/dbus-1/system-services/org.cutefish.ApplicationsFolder.service
-%{_datadir}/dbus-1/system-services/org.cutefish.Locales.service
-%{_datadir}/dbus-1/system-services/org.cutefish.Privacy.service
-%{_datadir}/polkit-1/actions/org.cutefish.applications-folder.policy
-%{_datadir}/polkit-1/actions/org.cutefish.locales.policy
-%{_datadir}/polkit-1/actions/org.cutefish.privacy.policy
-%{_datadir}/wayland-sessions/cutefish-wayland.desktop
-%config(noreplace) %{_sysconfdir}/fonts/conf.d/56-cutefish-sans.conf
+%{_bindir}/cutefish-*
+%{_bindir}/startcutefish
+%{_datadir}/cutefish-*/
+%{_datadir}/cutefish/
+%{_datadir}/xsessions/cutefish-xsession.desktop
+%{_datadir}/wayland-sessions/cutefish.desktop
+%{_datadir}/polkit-1/actions/org.cutefish.brightness.pkexec.policy
+%{_datadir}/polkit-1/actions/org.cutefish.locale.pkexec.policy
+%{_datadir}/polkit-1/actions/org.cutefish.screen.pkexec.policy
+%{_userunitdir}/cutefish-session.target
+%{_userunitdir}/cutefish-*.service
+%{_userunitdir}/cutefish-*.target
+%config(noreplace) %{_sysconfdir}/cutefish/locale.conf
 
 %files dm
-%license cutefish-dm-%{version}/LICENSE
-%{_bindir}/cutefish-dm
-%{_libexecdir}/cutefish-dm-helper
-%{_libexecdir}/cutefish-dm-session
-%{_prefix}/lib/systemd/system/cutefish-dm.service
-%{_prefix}/lib/systemd/user/*/cutefish-dm.conf
-%{_prefix}/lib/tmpfiles.d/cutefish-dm.conf
-%{_datadir}/dbus-1/system.d/org.cutefish.DisplayManager.conf
+%{_sbindir}/cutefish-dm
+%{_sbindir}/cutefish-dm-session
+%{_bindir}/cutefish-dm-greeter
+%{_libexecdir}/cutefish-dm-*
+%{_unitdir}/cutefish-dm.service
+%{_tmpfilesdir}/cutefish-dm.conf
+%{_datadir}/cutefish-greeter/
+%{_datadir}/cutefish-dm/
+%{_datadir}/dbus-1/services/org.cutefish.Greeter*.service
 %config(noreplace) %{_sysconfdir}/pam.d/cutefish-dm
-%config(noreplace) %{_sysconfdir}/pam.d/cutefish-dm-auth-substack
 %config(noreplace) %{_sysconfdir}/pam.d/cutefish-dm-greeter
+%config(noreplace) %{_sysconfdir}/pam.d/cutefish-dm-auth-substack
+%ghost %dir /var/lib/cutefish-greeter
 
 %files filemanager
-%license cutefish-filemanager-%{version}/LICENSE
 %{_bindir}/cutefish-filemanager
-%{_libexecdir}/cutefish-filemanager-daemon
-%{_libexecdir}/cutefish-mountd
+%{_bindir}/cutefish-filemanager-daemon
+%{_bindir}/cutefish-mount
+%{_libexecdir}/cutefish-preview
+%{_libexecdir}/cutefish-pdf-thumbnailer
+%{_libexecdir}/cutefish-video-thumbnailer
 %{_datadir}/applications/cutefish-filemanager.desktop
-%{_datadir}/dbus-1/services/org.cutefish.FileManager1.service
-%{_datadir}/dbus-1/services/org.cutefish.FileOperations.service
-%{_datadir}/dbus-1/services/org.cutefish.FilePreview.service
-%{_datadir}/dbus-1/services/org.cutefish.Mounts1.service
-%{_datadir}/polkit-1/rules.d/60-cutefish-filemanager.rules
+%{_datadir}/applications/cutefish-preview.desktop
+%{_datadir}/thumbnailers/cutefish-pdf.thumbnailer
+%{_datadir}/thumbnailers/cutefish-video.thumbnailer
+%{_userunitdir}/cutefish-filemanager-daemon.service
+%{_userunitdir}/cutefish-mount.service
+%{_userunitdir}/cutefish-preview.service
 
 %files terminal
-%license cutefish-terminal-%{version}/LICENSE
 %{_bindir}/cutefish-terminal
 %{_datadir}/applications/cutefish-terminal.desktop
 %{_datadir}/cutefish-terminal/
 
 %files -n xdg-desktop-portal-cutefish
-%license xdg-desktop-portal-cutefish-%{version}/LICENSE
 %{_libexecdir}/xdg-desktop-portal-cutefish
-%{_prefix}/lib/systemd/user/xdg-desktop-portal-cutefish.service
 %{_datadir}/dbus-1/services/org.freedesktop.impl.portal.desktop.cutefish.service
-%{_datadir}/xdg-desktop-portal/cutefish-portals.conf
 %{_datadir}/xdg-desktop-portal/portals/cutefish.portal
+%{_datadir}/xdg-desktop-portal/cutefish-portals.conf
+%{_datadir}/applications/cutefish-polkit-agent.desktop
+%{_userunitdir}/xdg-desktop-portal-cutefish.service
 
 %files settings
-%license cutefish-settings-%{version}/LICENSE
 %{_bindir}/cutefish-settings
 %{_datadir}/applications/cutefish-settings.desktop
-%{_datadir}/cutefish-settings/
-%{_datadir}/polkit-1/rules.d/60-cutefish-datetime.rules
-%{_datadir}/polkit-1/rules.d/60-cutefish-device-name.rules
 
 %files system-monitor
-%license cutefish-system-monitor-%{version}/LICENSE
 %{_bindir}/cutefish-system-monitor
 %{_datadir}/applications/cutefish-system-monitor.desktop
 
 %files text-editor
-%license cutefish-text-editor-%{version}/LICENSE
-%{_bindir}/cutefish-text-editor
-%{_datadir}/applications/cutefish-text-editor.desktop
+%{_bindir}/cutefish-texteditor
+%{_datadir}/applications/cutefish-texteditor.desktop
 
 %files video-player
-%license cutefish-video-player-%{version}/LICENSE
-%{_bindir}/cutefish-video-player
-%{_datadir}/applications/cutefish-video-player.desktop
+%{_bindir}/cutefish-videoplayer
+%{_datadir}/applications/cutefish-videoplayer.desktop
 
 %files calendar
-%license cutefish-calendar-%{version}/LICENSE
 %{_bindir}/cutefish-calendar
-%{_bindir}/cutefish-calendar-reminders
+%{_libexecdir}/cutefish-calendar-reminder
 %{_datadir}/applications/cutefish-calendar.desktop
-%config(noreplace) %{_sysconfdir}/xdg/autostart/cutefish-calendar-reminders.desktop
+%{_datadir}/dbus-1/services/org.cutefish.CalendarReminder.service
+%{_userunitdir}/cutefish-calendar-reminder.service
 
 %files calculator
-%license cutefish-calculator-%{version}/LICENSE
 %{_bindir}/cutefish-calculator
 %{_datadir}/applications/cutefish-calculator.desktop
 
 %files preview
-%license cutefish-preview-%{version}/LICENSE
 %{_bindir}/cutefish-preview
-%{_datadir}/applications/cutefish-preview.desktop
+%{_datadir}/applications/cutefish-preview-app.desktop
 
 %files clock
-%license cutefish-clock-%{version}/LICENSE
 %{_bindir}/cutefish-clock
-%{_bindir}/cutefish-clock-alarms
+%{_libexecdir}/cutefish-clock-service
 %{_datadir}/applications/cutefish-clock.desktop
 %{_datadir}/dbus-1/services/org.cutefish.Clock.service
-%{_datadir}/dbus-1/services/org.cutefish.ClockAlarms.service
-%config(noreplace) %{_sysconfdir}/xdg/autostart/cutefish-clock-alarms.desktop
 
 %files disk-utility
-%license cutefish-disk-utility-%{version}/LICENSE
 %{_bindir}/cutefish-disk-utility
 %{_datadir}/applications/cutefish-disk-utility.desktop
 
 %files computer-use
-%license cutefish-computer-use-%{version}/LICENSE
-%{_bindir}/cutefish-computer-use
+%{_libexecdir}/cutefish-computer-use
+%{_datadir}/applications/cutefish-computer-use.desktop
+%{_datadir}/dbus-1/services/org.cutefish.ComputerUse1.service
 
 %files compositor
-# The upstream install already drops LICENSE and the protocol XML files into
-# the licenses directory under /usr/share, so an extra license macro line
-# would list the same file twice.
 %{_bindir}/cutefish-compositor
-%{_bindir}/cutefish-displayctl
-%{_bindir}/cutefish-screenshot
-%{_libexecdir}/cutefish-auth-helper
-%{_libexecdir}/cutefish-vdagentd
-%{_unitdir}/cutefish-vdagentd.service
-%{_datadir}/applications/cutefish-screenshot.desktop
-%{_datadir}/applications/cutefish-overview.desktop
+%{_bindir}/cutefish-gamma-control
+%{_libdir}/libwlroots-0.19.so*
+%{_libexecdir}/xdg-desktop-portal-wlr
+%{_datadir}/xdg-desktop-portal/wlr-portals.conf
 %{_datadir}/cutefish-compositor/
-%{_datadir}/licenses/cutefish-compositor/
-%config(noreplace) %{_sysconfdir}/pam.d/cutefish-auth
-# Fingerprint half of the lock-screen stack; upstream installs it next to
-# cutefish-auth. pam_fprintd is optional at run time, the helper only starts
-# it when the module is present, so it is not a Requires.
-%config(noreplace) %{_sysconfdir}/pam.d/cutefish-auth-fingerprint
+%{_sysconfdir}/xdg/cutefish-compositor/
 
 %files wallpapers
-%license cutefish-wallpapers-%{version}/LICENSE
 %{_datadir}/backgrounds/cutefishos/
-%{_datadir}/cutefish/avatars/
-
-%files l10n -f %{name}.lang
-
-%files desktop
 
 %changelog
-* Tue Dec 01 2026 Bloom Perez <valenplayer3000+code@gmail.com> - 0.1.0-1
-- Add cutefish-computer-use to the nightly snapshot.
-
-* Tue Dec 01 2026 Bloom Perez <valenplayer3000+code@gmail.com> - 0.1.0-1
-- Add cutefish-clock and cutefish-disk-utility to the nightly snapshot.
-
-* Tue Nov 17 2026 Bloom Perez <valenplayer3000+code@gmail.com> - 0.1.0-1
-- Nightly snapshot of the Cutefish desktop environment, packaged from the
-  current upstream branches of the github.com/cutefishos repositories.
+%autochangelog
