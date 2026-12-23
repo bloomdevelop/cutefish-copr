@@ -65,6 +65,7 @@ Source26:       cutefish-computer-use-%{version}.tar.gz
 # Local fixes that are not upstream yet.
 Patch0:         0001-cutefish-core-session-target.patch
 Patch1:         0003-cutefish-qt-plugins-menu-bar.patch
+Patch2:         0004-cutefish-toolkit-plist-map-members.patch
 
 # Keep in sync with scripts/fetch-sources.sh and the Source list above.
 
@@ -393,6 +394,7 @@ sed -i '/add_subdirectory(screenshot)/d' _src/cutefish-core-%{version}/CMakeList
 
 patch -d _src/cutefish-core-%{version} -p1 < %{PATCH0}
 patch -d _src/cutefish-qt-plugins-%{version} -p1 < %{PATCH1}
+patch -d _src/cutefish-toolkit-%{version} -p1 < %{PATCH2}
 
 %build
 set -euo pipefail

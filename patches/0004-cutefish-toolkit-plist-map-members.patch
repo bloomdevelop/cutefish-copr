@@ -1,0 +1,41 @@
+diff --git a/src/base/property_list.cpp b/src/base/property_list.cpp
+index 1232676..b29bcd3 100644
+--- a/src/base/property_list.cpp
++++ b/src/base/property_list.cpp
+@@ -259,7 +259,7 @@ static std::optional<Value> readXmlValue(XmlReader& reader, const XmlReader::Tag
+             std::optional<Value> member = readXmlValue(reader, *tag, depth + 1, budget);
+             if (!member)
+                 return std::nullopt;
+-            value.members.emplace_back(std::move(*name), std::move(*member));
++            value.members.emplace(std::move(*name), std::move(*member));
+         }
+     }
+ 
+@@ -367,7 +367,7 @@ private:
+                 return std::nullopt;
+             const uint64_t reference = number(start + (*count + i) * m_referenceSize, m_referenceSize);
+             std::optional<Value> member = value(reference, depth + 1);
+-            result.members.emplace_back(std::move(*key), member ? std::move(*member) : Value());
++            result.members.emplace(std::move(*key), member ? std::move(*member) : Value());
+         }
+         return result;
+     }
+diff --git a/src/base/property_list.h b/src/base/property_list.h
+index fd5367a..36b8458 100644
+--- a/src/base/property_list.h
++++ b/src/base/property_list.h
+@@ -24,7 +24,13 @@ struct Value
+     std::string text;
+     bool boolean = false;
+     std::vector<Value> array;
+-    std::vector<std::pair<std::string, Value>> members;
++    // A map, not a vector of pairs: std::pair<std::string, Value> is
++    // instantiated while Value itself is still being defined, and current
++    // libstdc++ rejects the incomplete pair in Value's destructor
++    // ("invalid application of 'sizeof' to an incomplete type") when
++    // another TU destroys an optional<Value>. std::map supports the
++    // incomplete value type here.
++    std::map<std::string, Value> members;
+ 
+     // The first member under key; null when there is none or this is no
+     // dictionary.

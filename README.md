@@ -64,6 +64,11 @@ This COPR contains Fedora-specific files/patches in order to be usable without i
   from the session launcher.
 - `patches/0002-cutefish-qt-plugins-qt6.11.patch`: Qt 6.11 removed the
   per-window theme-change call, this is needed to build against Fedora 45's Qt.
+- `patches/0004-cutefish-toolkit-plist-map-members.patch`: current
+  libstdc++ rejects toolkit's `plist::Value` because its
+  `vector<pair<string, Value>>` member instantiates an incomplete
+  `pair` while `Value` is still being defined; the patch stores the
+  dictionary members in a `map` instead.
 - `patches/0003-cutefish-qt-plugins-menu-bar.patch`: the platform theme
   exports each window's menu bar to the shell from a D-Bus connection of its
   own, so applications whose session bus stops delivering calls (Krita) still
