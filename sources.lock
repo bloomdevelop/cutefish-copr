@@ -1,7 +1,7 @@
 cutefish-calculator calculator 64108a808b11a234a04659680d50d75433e0e6fc
 cutefish-calendar calendar 8a61133b670160ec7247908455305533ff6d268a
 cutefish-clock clock 1c19161b022875a6d1029b365e934e8fd3245286
-cutefish-compositor cutefish-compositor 0419151a95a74862426aee39447b4496b19d5dc4
+cutefish-compositor cutefish-compositor 1140e1204f21f9ba75d1221a5c87db1da2d8cf66
 cutefish-computer-use cutefish-computer-use 785bf14844d4e9e7b816f6a8bd29949a0b3b3e7b
 cutefish-core cutefish-core edf144f340b457d6d0b3462ffe6ea5f340cb0a24
 cutefish-disk-utility disk-utility 130a2a8ef0c216615308adfc87f0f5a53c25986a
@@ -15,7 +15,7 @@ cutefish-settings settings 2b1163e93278c86ee4ae0370ab0e06dfc084d42d
 cutefish-system-monitor system-monitor 30991b89ad2345632716cc5d8ff7b3cb9a1e3ad1
 cutefish-terminal terminal 3189cbdf59fad4bf817f5c3a05ab629c71f3c6b0
 cutefish-text-editor text-editor 8761b5b90c4117fc5eb5248e9ebe0ba5b34fa4eb
-cutefish-toolkit cutefish-toolkit ffbc7e715deead0f1a66db5b2bd6ab83b00586b5
+cutefish-toolkit cutefish-toolkit acbf913abdb7b9a96ce10a2b3e92431f89bd97c9
 cutefish-video-player video-player 6d8b46a1bec13b392584b0db9b8c60d63993ed67
 cutefish-wallpapers wallpapers d0e37fb7e9a6498b0d5f31c51a7df3facbae15c9
 libghostty-vt release.files.ghostty.org 1.0.1
