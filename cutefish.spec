@@ -426,6 +426,8 @@ curl -fL --retry 3 -o "zig-${ZIG_ARCH}-${ZIG_VER}.tar.xz" \
 echo "${ZIG_SHA256}  zig-${ZIG_ARCH}-${ZIG_VER}.tar.xz" | sha256sum -c -
 tar -C "$PWD" -xf "zig-${ZIG_ARCH}-${ZIG_VER}.tar.xz"
 export PATH="$PWD/zig-${ZIG_ARCH}-${ZIG_VER}:$PATH"
+# Zig needs its stdlib dir; the tarball ships it as <toolchain>/lib.
+ZIG_TOOLCHAIN_LIB="$PWD/zig-${ZIG_ARCH}-${ZIG_VER}/lib"
 zig version
 
 cmake_build() {
@@ -482,7 +484,7 @@ cmake_build _src/cutefish-filemanager-%{version} -DBUILD_TESTING=OFF
 GHOSTTY_DIR="$PWD/_src/cutefish-terminal-%{version}/_deps/libghostty-vt-%{ghostty_vt_version}"
 pushd "$GHOSTTY_DIR"
 ZIG_GLOBAL_CACHE_DIR="$PWD/../zig-cache" \
-ZIG_LIB_DIR="$PWD/../zig-lib/lib" \
+ZIG_LIB_DIR="$ZIG_TOOLCHAIN_LIB" \
 zig build -Doptimize=ReleaseFast -Dapp-runtime=none -Demit-lib-vt
 # Assemble a private pkg-config file the terminal can consume.
 mkdir -p "$PWD/stage/lib/pkgconfig"
