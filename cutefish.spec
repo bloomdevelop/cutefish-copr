@@ -490,7 +490,7 @@ zig build -Doptimize=ReleaseFast -Dapp-runtime=none -Demit-lib-vt
 mkdir -p "$PWD/stage/lib/pkgconfig"
 cat > "$PWD/stage/lib/pkgconfig/cutefish-ghostty-vt.pc" <<'PC'
 prefix=@PREFIX@
-libdir=${prefix}
+libdir=${prefix}/stage/lib
 includedir=@PREFIX@/include
 
 Name: cutefish-ghostty-vt
