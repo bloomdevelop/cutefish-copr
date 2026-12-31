@@ -337,7 +337,7 @@ Requires:       %{name}-core = %{version}-%{release}
 Requires:       %{name}-compositor = %{version}-%{release}
 Requires:       accountsservice
 %description computer-use
-A D-Bus-activated MCP server (stdin/stdout, no daemon) that exposes the
+An MCP server (stdin/stdout, no daemon) that exposes the
 desktop to agents: screenshots, input, accessibility, window and app
 control.  Every session requires explicit user consent; the compositor owns
 the input and can stop it at any time.
@@ -545,13 +545,10 @@ cmake_build _src/cutefish-disk-utility-%{version}
 # 20. cutefish-wallpapers (noarch data)
 cmake_build _src/cutefish-wallpapers-%{version}
 
-# 21. cutefish-computer-use (Rust/Cargo, D-Bus-activated MCP server)
-pushd _src/cutefish-computer-use-%{version}
-cargo build --release --locked --offline 2>/dev/null || cargo build --release
-install -Dm0755 target/release/cutefish-computer-use "$STAGE%{_libexecdir}/cutefish-computer-use"
-install -Dm0644 data/org.cutefish.ComputerUse1.service "$STAGE%{_datadir}/dbus-1/services/org.cutefish.ComputerUse1.service"
-install -Dm0644 data/cutefish-computer-use.desktop "$STAGE%{_datadir}/applications/cutefish-computer-use.desktop"
-popd
+# 21. cutefish-computer-use (MCP server; upstream rewrote it from Rust to
+# C++/CMake and installs to %{_bindir}, where the compositor trusts it;
+# broke COPR 11623778 with "could not find Cargo.toml")
+cmake_build _src/cutefish-computer-use-%{version}
 
 # Install the PAM stacks / tmpfiles the Fedora build needs.
 install -Dm0644 %{SOURCE20} "$STAGE%{_sysconfdir}/pam.d/cutefish-dm"
@@ -721,9 +718,7 @@ fi
 %{_datadir}/applications/cutefish-disk-utility.desktop
 
 %files computer-use
-%{_libexecdir}/cutefish-computer-use
-%{_datadir}/applications/cutefish-computer-use.desktop
-%{_datadir}/dbus-1/services/org.cutefish.ComputerUse1.service
+%{_bindir}/cutefish-computer-use
 
 %files compositor
 %{_bindir}/cutefish-compositor
