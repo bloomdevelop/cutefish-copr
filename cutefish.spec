@@ -442,7 +442,11 @@ cmake_build() {
     -DCMAKE_CXX_FLAGS="${CXXFLAGS} -stdlib=libstdc++" \
     -DCMAKE_EXE_LINKER_FLAGS="${LDFLAGS} -stdlib=libstdc++" \
     -DCMAKE_SHARED_LINKER_FLAGS="${LDFLAGS} -stdlib=libstdc++" \
+    -DBUILD_TESTING=OFF \
     "$@"
+  # BUILD_TESTING=OFF by default: this nightly has no %check, and several
+  # components' tests hard-require tools absent from the mock root at
+  # configure time (dbus-run-session; broke COPR 11583030 and 11623691).
   cmake --build "$b" -j"$(nproc)"
   DESTDIR="$STAGE" cmake --install "$b"
 }
