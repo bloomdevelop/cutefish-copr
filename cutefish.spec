@@ -359,6 +359,12 @@ BuildArch:      noarch
 %description wallpapers
 The default wallpapers shipped with the Cutefish desktop.
 
+%package l10n
+Summary:        Translations for the Cutefish desktop
+License:        GPL-3.0-or-later AND LGPL-3.0-or-later
+%description l10n
+Translations for all Cutefish components.
+
 %prep
 mkdir -p _src
 tar -C _src -xzf %{SOURCE0}
@@ -563,6 +569,7 @@ install -Dm0644 %{SOURCE23} "$STAGE%{_sysconfdir}/pam.d/cutefish-dm-auth-substac
 %install
 mkdir -p %{buildroot}
 cp -a %{stage}/. %{buildroot}/
+%find_lang %{name} --all-name
 
 # The staged tree contains static libraries and the vendored Skia headers
 # that only the in-tree components need at build time; do not ship them.
@@ -605,136 +612,198 @@ fi
 
 %files toolkit
 %license _src/cutefish-toolkit-%{version}/LICENSE
-%{_libdir}/libcutefish*.so.*
-%{_libdir}/libicutefish*.so.*
-%{_libdir}/qt6/qml/Cutefish/
+%{_libdir}/libcutefish-toolkit*
+# The toolkit installs two public header trees: the UI headers under
+# /usr/include/cutefish-toolkit and, since the upstream rename, the base
+# library's headers under /usr/include/cutefish-toolkit-base.
+%{_includedir}/cutefish-toolkit/
+%{_includedir}/cutefish-toolkit-base/
+%{_libdir}/cmake/CutefishToolkit/
 
 %files framework
-%{_libdir}/libCutefish*.so.*
+%license _src/cutefish-framework-%{version}/LICENSE
+%{_libdir}/libcutefish-*-client.so*
+%{_libdir}/libcutefish-files*.so*
+%{_libdir}/libcutefish-pdf.so*
+%{_includedir}/cutefish/
+%{_libdir}/cmake/CutefishClients/
+%{_libdir}/cmake/CutefishFiles/
+%{_libdir}/cmake/CutefishPdf/
 
 %files qt-plugins
+%license _src/cutefish-qt-plugins-%{version}/LICENSE
+%{_libdir}/libcutefish-qt-scrolling*.so
 %{_libdir}/qt6/plugins/platformthemes/libcutefishplatformtheme.so
-%{_libdir}/qt6/plugins/platformthemes/libqxdgdesktopportal.so
-%{_libdir}/qt6/plugins/styles/libcutefishstyle.so
-%{_libdir}/qt6/plugins/imageformats/libheif.so
-%{_libdir}/qt6/plugins/imageformats/libjxl.so
+%{_libdir}/qt6/plugins/imageformats/libqsvg-rsvg.so
+%{_libdir}/qt6/plugins/imageformats/libqheif.so
+%{_libdir}/qt6/plugins/imageformats/libqjxl.so
 
 %files icons
-%{_datadir}/icons/Crule/
+%license _src/cutefish-icons-%{version}/LICENSE
+%{_datadir}/icons/Cutefish/
 
 %files core
-%{_bindir}/cutefish-*
-%{_bindir}/startcutefish
-%{_datadir}/cutefish-*/
-%{_datadir}/cutefish/
-%{_datadir}/xsessions/cutefish-xsession.desktop
-%{_datadir}/wayland-sessions/cutefish.desktop
-%{_datadir}/polkit-1/actions/org.cutefish.brightness.pkexec.policy
-%{_datadir}/polkit-1/actions/org.cutefish.locale.pkexec.policy
-%{_datadir}/polkit-1/actions/org.cutefish.screen.pkexec.policy
-%{_userunitdir}/cutefish-session.target
-%{_userunitdir}/cutefish-*.service
-%{_userunitdir}/cutefish-*.target
-%config(noreplace) %{_sysconfdir}/cutefish/locale.conf
+%license _src/cutefish-core-%{version}/LICENSE
+%{_bindir}/cutefish-appruntime
+%{_bindir}/cutefish-polkit-agent
+%{_bindir}/cutefish-services
+%{_bindir}/cutefish-session
+%{_bindir}/cutefish-wayland-session
+%{_libexecdir}/cutefish-applications-folder
+%{_libexecdir}/cutefish-locales
+%{_libexecdir}/cutefish-privacy
+%{_libexecdir}/cutefish-screenrecorder
+%{_prefix}/lib/modules-load.d/cutefish-ddc.conf
+%{_prefix}/lib/udev/rules.d/60-cutefish-ddc.rules
+%{_prefix}/lib/udev/rules.d/60-cutefish-privacy.rules
+%{_prefix}/lib/systemd/system/cutefish-applications-folder.service
+%{_prefix}/lib/systemd/system/cutefish-locales.service
+%{_prefix}/lib/systemd/system/cutefish-privacy.service
+%{_prefix}/lib/systemd/user/cutefish-session.target
+%{_prefix}/lib/systemd/user/xdg-document-portal.service.d/cutefish-session.conf
+%{_datadir}/applications/cutefish-mimeapps.list
+%{_datadir}/cutefish-services/
+%{_datadir}/dbus-1/system.d/org.cutefish.ApplicationsFolder.conf
+%{_datadir}/dbus-1/system.d/org.cutefish.Locales.conf
+%{_datadir}/dbus-1/system.d/org.cutefish.Privacy.conf
+%{_datadir}/dbus-1/system-services/org.cutefish.ApplicationsFolder.service
+%{_datadir}/dbus-1/system-services/org.cutefish.Locales.service
+%{_datadir}/dbus-1/system-services/org.cutefish.Privacy.service
+%{_datadir}/polkit-1/actions/org.cutefish.applications-folder.policy
+%{_datadir}/polkit-1/actions/org.cutefish.locales.policy
+%{_datadir}/polkit-1/actions/org.cutefish.privacy.policy
+%{_datadir}/wayland-sessions/cutefish-wayland.desktop
+%config(noreplace) %{_sysconfdir}/fonts/conf.d/56-cutefish-sans.conf
 
 %files dm
-%{_sbindir}/cutefish-dm
-%{_sbindir}/cutefish-dm-session
-%{_bindir}/cutefish-dm-greeter
-%{_libexecdir}/cutefish-dm-*
-%{_unitdir}/cutefish-dm.service
-%{_tmpfilesdir}/cutefish-dm.conf
-%{_datadir}/cutefish-greeter/
-%{_datadir}/cutefish-dm/
-%{_datadir}/dbus-1/services/org.cutefish.Greeter*.service
+%license _src/cutefish-dm-%{version}/LICENSE
+%{_bindir}/cutefish-dm
+%{_libexecdir}/cutefish-dm-helper
+%{_libexecdir}/cutefish-dm-session
+%{_prefix}/lib/systemd/system/cutefish-dm.service
+%{_prefix}/lib/systemd/user/*/cutefish-dm.conf
+%{_prefix}/lib/tmpfiles.d/cutefish-dm.conf
+%{_datadir}/dbus-1/system.d/org.cutefish.DisplayManager.conf
 %config(noreplace) %{_sysconfdir}/pam.d/cutefish-dm
-%config(noreplace) %{_sysconfdir}/pam.d/cutefish-dm-greeter
 %config(noreplace) %{_sysconfdir}/pam.d/cutefish-dm-auth-substack
+%config(noreplace) %{_sysconfdir}/pam.d/cutefish-dm-greeter
 %ghost %dir /var/lib/cutefish-greeter
 
 %files filemanager
+%license _src/cutefish-filemanager-%{version}/LICENSE
 %{_bindir}/cutefish-filemanager
-%{_bindir}/cutefish-filemanager-daemon
-%{_bindir}/cutefish-mount
-%{_libexecdir}/cutefish-preview
+%{_libexecdir}/cutefish-filemanager-daemon
+%{_libexecdir}/cutefish-mountd
 %{_libexecdir}/cutefish-pdf-thumbnailer
 %{_libexecdir}/cutefish-video-thumbnailer
 %{_datadir}/applications/cutefish-filemanager.desktop
-%{_datadir}/applications/cutefish-preview.desktop
+%{_datadir}/dbus-1/services/org.cutefish.FileManager1.service
+%{_datadir}/dbus-1/services/org.cutefish.FileOperations.service
+%{_datadir}/dbus-1/services/org.cutefish.FilePreview.service
+%{_datadir}/dbus-1/services/org.cutefish.Mounts1.service
 %{_datadir}/thumbnailers/cutefish-pdf.thumbnailer
 %{_datadir}/thumbnailers/cutefish-video.thumbnailer
-%{_userunitdir}/cutefish-filemanager-daemon.service
-%{_userunitdir}/cutefish-mount.service
-%{_userunitdir}/cutefish-preview.service
+%{_datadir}/polkit-1/rules.d/60-cutefish-filemanager.rules
 
 %files terminal
+%license _src/cutefish-terminal-%{version}/LICENSE
 %{_bindir}/cutefish-terminal
 %{_datadir}/applications/cutefish-terminal.desktop
 %{_datadir}/cutefish-terminal/
 
 %files -n xdg-desktop-portal-cutefish
+%license _src/xdg-desktop-portal-cutefish-%{version}/LICENSE
 %{_libexecdir}/xdg-desktop-portal-cutefish
+%{_prefix}/lib/systemd/user/xdg-desktop-portal-cutefish.service
 %{_datadir}/dbus-1/services/org.freedesktop.impl.portal.desktop.cutefish.service
-%{_datadir}/xdg-desktop-portal/portals/cutefish.portal
 %{_datadir}/xdg-desktop-portal/cutefish-portals.conf
-%{_datadir}/applications/cutefish-polkit-agent.desktop
-%{_userunitdir}/xdg-desktop-portal-cutefish.service
+%{_datadir}/xdg-desktop-portal/portals/cutefish.portal
 
 %files settings
+%license _src/cutefish-settings-%{version}/LICENSE
 %{_bindir}/cutefish-settings
 %{_datadir}/applications/cutefish-settings.desktop
+%{_datadir}/cutefish-settings/
+%{_datadir}/polkit-1/rules.d/60-cutefish-datetime.rules
+%{_datadir}/polkit-1/rules.d/60-cutefish-device-name.rules
 
 %files system-monitor
+%license _src/cutefish-system-monitor-%{version}/LICENSE
 %{_bindir}/cutefish-system-monitor
 %{_datadir}/applications/cutefish-system-monitor.desktop
 
 %files text-editor
-%{_bindir}/cutefish-texteditor
-%{_datadir}/applications/cutefish-texteditor.desktop
+%license _src/cutefish-text-editor-%{version}/LICENSE
+%{_bindir}/cutefish-text-editor
+%{_datadir}/applications/cutefish-text-editor.desktop
 
 %files video-player
-%{_bindir}/cutefish-videoplayer
-%{_datadir}/applications/cutefish-videoplayer.desktop
+%license _src/cutefish-video-player-%{version}/LICENSE
+%{_bindir}/cutefish-video-player
+%{_datadir}/applications/cutefish-video-player.desktop
 
 %files calendar
+%license _src/cutefish-calendar-%{version}/LICENSE
 %{_bindir}/cutefish-calendar
-%{_libexecdir}/cutefish-calendar-reminder
+%{_bindir}/cutefish-calendar-reminders
 %{_datadir}/applications/cutefish-calendar.desktop
-%{_datadir}/dbus-1/services/org.cutefish.CalendarReminder.service
-%{_userunitdir}/cutefish-calendar-reminder.service
+%config(noreplace) %{_sysconfdir}/xdg/autostart/cutefish-calendar-reminders.desktop
 
 %files calculator
+%license _src/cutefish-calculator-%{version}/LICENSE
 %{_bindir}/cutefish-calculator
 %{_datadir}/applications/cutefish-calculator.desktop
 
 %files preview
+%license _src/cutefish-preview-%{version}/LICENSE
 %{_bindir}/cutefish-preview
-%{_datadir}/applications/cutefish-preview-app.desktop
+%{_datadir}/applications/cutefish-preview.desktop
 
 %files clock
+%license _src/cutefish-clock-%{version}/LICENSE
 %{_bindir}/cutefish-clock
-%{_libexecdir}/cutefish-clock-service
+%{_bindir}/cutefish-clock-alarms
 %{_datadir}/applications/cutefish-clock.desktop
 %{_datadir}/dbus-1/services/org.cutefish.Clock.service
+%{_datadir}/dbus-1/services/org.cutefish.ClockAlarms.service
+%config(noreplace) %{_sysconfdir}/xdg/autostart/cutefish-clock-alarms.desktop
 
 %files disk-utility
+%license _src/cutefish-disk-utility-%{version}/LICENSE
 %{_bindir}/cutefish-disk-utility
 %{_datadir}/applications/cutefish-disk-utility.desktop
 
 %files computer-use
+%license _src/cutefish-computer-use-%{version}/LICENSE
 %{_bindir}/cutefish-computer-use
 
 %files compositor
+# The upstream install already drops LICENSE and the protocol XML files into
+# the licenses directory under /usr/share, so an extra license macro line
+# would list the same file twice.
 %{_bindir}/cutefish-compositor
-%{_bindir}/cutefish-gamma-control
-%{_libdir}/libwlroots-0.19.so*
-%{_libexecdir}/xdg-desktop-portal-wlr
-%{_datadir}/xdg-desktop-portal/wlr-portals.conf
+%{_bindir}/cutefish-displayctl
+%{_bindir}/cutefish-screenshot
+%{_libexecdir}/cutefish-auth-helper
+%{_libexecdir}/cutefish-vdagentd
+%{_unitdir}/cutefish-vdagentd.service
+%{_datadir}/applications/cutefish-screenshot.desktop
+%{_datadir}/applications/cutefish-overview.desktop
 %{_datadir}/cutefish-compositor/
-%{_sysconfdir}/xdg/cutefish-compositor/
+%{_datadir}/licenses/cutefish-compositor/
+%config(noreplace) %{_sysconfdir}/pam.d/cutefish-auth
+# Fingerprint half of the lock-screen stack; upstream installs it next to
+# cutefish-auth. pam_fprintd is optional at run time, the helper only starts
+# it when the module is present, so it is not a Requires.
+%config(noreplace) %{_sysconfdir}/pam.d/cutefish-auth-fingerprint
 
 %files wallpapers
+%license _src/cutefish-wallpapers-%{version}/LICENSE
 %{_datadir}/backgrounds/cutefishos/
+%{_datadir}/cutefish/avatars/
+
+
+%files l10n -f %{name}.lang
 
 %changelog
 %autochangelog
