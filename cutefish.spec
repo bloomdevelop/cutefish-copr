@@ -489,7 +489,11 @@ GHOSTTY_DIR="$PWD/_src/cutefish-terminal-%{version}/_deps/libghostty-vt-%{ghostt
 pushd "$GHOSTTY_DIR"
 ZIG_GLOBAL_CACHE_DIR="$PWD/../zig-cache" \
 ZIG_LIB_DIR="$ZIG_TOOLCHAIN_LIB" \
+zig build -Doptimize=ReleaseFast -Dapp-runtime=none -Demit-lib-vt || \
 zig build -Doptimize=ReleaseFast -Dapp-runtime=none -Demit-lib-vt
+# (second invocation: zig 0.17.1 intermittently aborts with a general
+# protection fault in this builder; COPR 11623813. The cache from the
+# first attempt lets the retry resume.)
 # Assemble a private pkg-config file the terminal can consume.
 mkdir -p "$PWD/stage/lib/pkgconfig"
 cat > "$PWD/stage/lib/pkgconfig/cutefish-ghostty-vt.pc" <<'PC'
