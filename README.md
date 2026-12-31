@@ -69,6 +69,10 @@ This COPR contains Fedora-specific files/patches in order to be usable without i
   `vector<pair<string, Value>>` member instantiates an incomplete
   `pair` while `Value` is still being defined; the patch stores the
   dictionary members in a `map` instead.
+- `patches/0005-cutefish-filemanager-dsstore-plist-map-members.patch`:
+  same libstdc++ incomplete-`pair` issue as 0004, in filemanager's
+  `dsstore.cpp` self-contained `PlistValue`; store its dictionary
+  members in a `map` instead of a `vector` of pairs.
 - `patches/0003-cutefish-qt-plugins-menu-bar.patch`: the platform theme
   exports each window's menu bar to the shell from a D-Bus connection of its
   own, so applications whose session bus stops delivering calls (Krita) still

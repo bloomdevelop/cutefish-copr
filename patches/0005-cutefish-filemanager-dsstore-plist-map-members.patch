@@ -1,0 +1,35 @@
+diff --git a/src/core/dsstore.cpp b/src/core/dsstore.cpp
+index a59cb44..b7d8275 100644
+--- a/src/core/dsstore.cpp
++++ b/src/core/dsstore.cpp
+@@ -11,6 +11,7 @@
+ #include <cstdint>
+ #include <cstring>
+ #include <filesystem>
++#include <map>
+ #include <set>
+ #include <utility>
+ #include <vector>
+@@ -96,7 +97,12 @@ struct PlistValue
+     Type type = Type::None;
+     double number = 0;
+     std::string bytes;
+-    std::vector<std::pair<std::string, PlistValue>> members;
++    // A map, not a vector of pairs: std::pair<std::string, PlistValue> is
++    // instantiated while PlistValue itself is still being defined, and
++    // current libstdc++ rejects the incomplete pair in PlistValue's
++    // destructor ("invalid application of 'sizeof' to an incomplete
++    // type"). std::map supports the incomplete value type here.
++    std::map<std::string, PlistValue> members;
+ 
+     const PlistValue* find(std::string_view key) const
+     {
+@@ -229,7 +235,7 @@ private:
+                     const uint64_t member = beN(m_data, start + (count + i) * m_refSize, m_refSize);
+                     PlistValue name = object(key, depth + 1);
+                     if (name.type == PlistValue::Type::String)
+-                        value.members.emplace_back(std::move(name.bytes), object(member, depth + 1));
++                        value.members.emplace(std::move(name.bytes), object(member, depth + 1));
+                 }
+             }
+             break;
